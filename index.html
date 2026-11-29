@@ -1,0 +1,3204 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="ACADEMIC OS — Sistema Integral de Gestión Académica" />
+  <title>ACADEMIC OS — Centro de Control Académico</title>
+  <style>
+    :root {
+      --navy-950: #081224;
+      --navy-900: #0f172a;
+      --navy-800: #1e293b;
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #526075;
+      --text-subtle: #8a99ad;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.12);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.12);
+      --sidebar-bg: #0b1426;
+      --sidebar-text: #cbd5e1;
+      --sidebar-muted: #64748b;
+      --sidebar-hover: rgba(255, 255, 255, 0.06);
+      --sidebar-active: rgba(37, 99, 235, 0.22);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.18);
+      --radius-sm: 8px;
+      --radius: 12px;
+      --radius-lg: 16px;
+      --sidebar-w: 256px;
+      --topbar-h: 62px;
+      --transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg: #070d19;
+      --surface: #0f172a;
+      --surface-2: #152036;
+      --surface-hover: #1c2a45;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-subtle: #64748b;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.16);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+      --sidebar-bg: #050a14;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 22px 48px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Layout */
+    .app-shell { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      position: fixed;
+      inset: 0 auto 0 0;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid rgba(255,255,255,0.06);
+      z-index: 40;
+      transition: transform var(--transition);
+    }
+    .sidebar-brand {
+      height: var(--topbar-h);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .brand-mark {
+      width: 32px; height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #60a5fa);
+      display: grid; place-items: center;
+      color: #fff; font-weight: 800; font-size: 14px;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45);
+      flex-shrink: 0;
+    }
+    .brand-title { font-weight: 700; font-size: 15px; color: #fff; letter-spacing: 0.02em; }
+    .brand-sub { font-size: 11px; color: #94a3b8; display: block; margin-top: -2px; }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .nav-section-label {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--sidebar-muted);
+      padding: 10px 10px 4px;
+      font-weight: 600;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 12px;
+      border: none;
+      background: transparent;
+      color: var(--sidebar-text);
+      font-size: 13.5px;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: background var(--transition), color var(--transition), transform var(--transition);
+    }
+    .nav-item:hover { background: var(--sidebar-hover); color: #fff; }
+    .nav-item.active {
+      background: var(--sidebar-active);
+      color: #fff;
+      box-shadow: inset 3px 0 0 #3b82f6;
+    }
+    .nav-item svg { width: 17px; height: 17px; opacity: 0.85; flex-shrink: 0; }
+    .nav-item.active svg { opacity: 1; color: #60a5fa; }
+    .nav-pill {
+      margin-left: auto;
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.10);
+      color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-pill.danger { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
+
+    .sidebar-footer {
+      padding: 12px 14px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      font-size: 12px;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .main-area {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      height: var(--topbar-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .menu-toggle {
+      display: none;
+      width: 36px; height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      place-items: center;
+    }
+    .page-title { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+
+    .global-search {
+      position: relative;
+      width: 240px;
+    }
+    .global-search input {
+      width: 100%;
+      padding: 7px 12px 7px 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .global-search input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      background: var(--surface);
+    }
+    .global-search svg {
+      position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+      width: 15px; height: 15px; color: var(--text-subtle);
+    }
+
+    .content {
+      padding: 24px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      animation: fadeSlide 220ms ease;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .btn:active { transform: scale(0.98); }
+    .btn svg { width: 15px; height: 15px; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-danger { color: var(--danger); border-color: rgba(220,38,38,0.28); background: var(--danger-soft); }
+    .btn-danger:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-icon { width: 34px; height: 34px; padding: 0; }
+
+    .input, select, textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    textarea { resize: vertical; min-height: 76px; }
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .form-full { grid-column: 1 / -1; }
+    .form-error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(220, 38, 38, 0.25);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .card-hover:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-title { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .card-sub { font-size: 12.5px; color: var(--text-muted); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+    .kpi-card { position: relative; overflow: hidden; }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 27px; font-weight: 800; margin: 6px 0 2px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .kpi-meta { font-size: 12px; color: var(--text-muted); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-main-side { display: grid; grid-template-columns: 1.65fr 1fr; gap: 18px; }
+
+    /* Badges & Progress */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-neutral { background: var(--surface-hover); color: var(--text-muted); }
+    .badge-accent { background: var(--accent-soft); color: var(--accent); }
+    .badge-success { background: var(--success-soft); color: var(--success); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-hover);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width 300ms ease;
+    }
+
+    /* Tabs & Toolbars */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .tabs {
+      display: inline-flex;
+      background: var(--surface-hover);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .tab-btn {
+      padding: 6px 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .tab-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+
+    /* Tables & Lists */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--surface-2); }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      margin-bottom: 8px;
+      transition: border-color var(--transition), background var(--transition);
+    }
+    .list-item:hover { border-color: var(--border-strong); background: var(--surface-2); }
+
+    /* Alerts */
+    .alert-strip {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .alert-danger { background: var(--danger-soft); border-color: rgba(220,38,38,0.25); color: var(--danger); }
+    .alert-warning { background: var(--warning-soft); border-color: rgba(217,119,6,0.25); color: var(--warning); }
+    .alert-info { background: var(--accent-soft); border-color: rgba(37,99,235,0.22); color: var(--accent); }
+
+    /* Kanban */
+    .kanban-board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: start; }
+    .kanban-col {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      min-height: 260px;
+    }
+    .kanban-col.drag-over { border-color: var(--accent); background: var(--accent-soft); }
+    .kanban-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .kanban-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+      cursor: grab;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .kanban-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+
+    /* Calendar */
+    .cal-month-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      border-top: 1px solid var(--border);
+      border-left: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    .cal-day-head {
+      padding: 8px;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .cal-cell {
+      min-height: 98px;
+      padding: 6px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .cal-cell.other-month { background: var(--surface-2); opacity: 0.55; }
+    .cal-cell.today { background: var(--accent-soft); }
+    .cal-num {
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cal-event-chip {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* Mini calendar */
+    .mini-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .mini-cal-cell {
+      padding: 6px 2px;
+      border-radius: 6px;
+      font-size: 12px;
+      position: relative;
+      cursor: pointer;
+    }
+    .mini-cal-cell:hover { background: var(--surface-hover); }
+    .mini-cal-cell.today { background: var(--accent); color: #fff; font-weight: 700; }
+    .mini-cal-dot {
+      width: 4px; height: 4px; border-radius: 50%;
+      background: var(--accent);
+      margin: 2px auto 0;
+    }
+    .mini-cal-cell.today .mini-cal-dot { background: #fff; }
+
+    /* Notes Editor */
+    .notes-layout { display: grid; grid-template-columns: 270px 1fr; gap: 18px; min-height: 540px; }
+    .editor-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    }
+    .note-editor-area {
+      min-height: 260px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      line-height: 1.65;
+      overflow-y: auto;
+    }
+    .note-editor-area:focus { border-color: var(--accent); }
+    .note-editor-area h2 { font-size: 17px; margin: 10px 0 6px; }
+    .note-editor-area ul { padding-left: 20px; margin: 6px 0; }
+    .note-editor-area blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      color: var(--text-muted);
+      margin: 8px 0;
+    }
+
+    /* Schedule Grid */
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+    }
+    .schedule-col {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      min-height: 260px;
+    }
+    .schedule-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      margin-bottom: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Empty States */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface-2);
+    }
+    .empty-state h3 { font-size: 15px; margin-bottom: 6px; }
+    .empty-state p { font-size: 13px; color: var(--text-muted); max-width: 440px; margin: 0 auto 14px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 18, 36, 0.58);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 80;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 660px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      animation: fadeSlide 180ms ease;
+    }
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Toasts */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      background: var(--navy-900);
+      color: #fff;
+      padding: 10px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      border-left: 3px solid var(--accent);
+      animation: fadeSlide 180ms ease;
+    }
+    .toast.error { border-left-color: var(--danger); }
+    .toast.success { border-left-color: var(--success); }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 35;
+    }
+
+    /* Responsive */
+    @media (max-width: 1120px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-main-side, .grid-2, .grid-3, .notes-layout { grid-template-columns: 1fr; }
+      .kanban-board { grid-template-columns: repeat(2, 1fr); }
+      .schedule-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 860px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-overlay.open { display: block; }
+      .main-area { margin-left: 0; }
+      .menu-toggle { display: grid; }
+      .global-search { display: none; }
+      .content { padding: 16px; }
+      .kanban-board, .schedule-grid, .form-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .cal-cell { min-height: 66px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="UI.toggleSidebar(false)"></div>
+
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">AO</div>
+        <div>
+          <span class="brand-title">ACADEMIC OS</span>
+          <span class="brand-sub">Gestión Académica</span>
+        </div>
+      </div>
+
+      <nav id="sidebarNav" class="sidebar-nav" aria-label="Módulos principales"></nav>
+
+      <div class="sidebar-footer">
+        <span id="sidebarTermLabel">Local-First v1.0</span>
+        <span id="storageBadge" title="Almacenamiento local">0 KB</span>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" onclick="UI.toggleSidebar(true)" aria-label="Abrir menú">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <h1 id="topbarTitle" class="page-title">Dashboard</h1>
+        </div>
+        <div class="topbar-right">
+          <div class="global-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="globalSearchInput" type="search" placeholder="Buscar en todo Academic OS..." oninput="App.handleGlobalSearch(this.value)" />
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="Modals.openQuickAdd()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Nuevo
+          </button>
+          <button id="themeBtn" class="btn btn-icon" onclick="App.toggleTheme()" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema"></button>
+        </div>
+      </header>
+
+      <main id="appContent" class="content"></main>
+    </div>
+  </div>
+
+  <!-- Reusable Modal -->
+  <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this) Modals.close()">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 id="modalTitle" style="font-size:16px;font-weight:700;"></h2>
+        <button class="btn btn-icon btn-sm" onclick="Modals.close()" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalFooter" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     1. UTILIDADES, SEGURIDAD (XSS) Y FECHAS
+     ========================================================= */
+  const STORAGE_KEY = 'academic_os_db_v1';
+  const MAX_LOCAL_FILE_BYTES = 400 * 1024; // 400 KB por archivo en localStorage
+
+  const uid = () => 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+  const esc = (str) => String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  const todayISO = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  };
+  const parseDate = (str) => {
+    if (!str) return null;
+    if (str.length === 10) return new Date(str + 'T23:59:59');
+    return new Date(str);
+  };
+  const formatDate = (str, withTime = false) => {
+    if (!str) return 'Sin fecha';
+    const d = str.length === 10 ? new Date(str + 'T12:00:00') : new Date(str);
+    if (isNaN(d)) return str;
+    const opts = { day: '2-digit', month: 'short', year: 'numeric' };
+    if (withTime && str.includes('T')) { opts.hour = '2-digit'; opts.minute = '2-digit'; }
+    return d.toLocaleDateString('es-MX', opts);
+  };
+  const daysUntil = (str) => {
+    const d = parseDate(str);
+    if (!d) return null;
+    const now = new Date();
+    return Math.ceil((d - now) / (1000 * 60 * 60 * 24));
+  };
+  const isGraded = (val) => val !== null && val !== undefined && val !== '' && !Number.isNaN(Number(val));
+  const round2 = (n) => Math.round(n * 100) / 100;
+
+  /* =========================================================
+     2. REPOSITORIO Y PERSISTENCIA REAL (localStorage)
+     ========================================================= */
+  const DEFAULT_DB = () => ({
+    meta: { version: '1.0.0', updatedAt: new Date().toISOString() },
+    settings: {
+      userName: '',
+      institution: '',
+      termName: 'Periodo Académico Actual',
+      termStart: '',
+      termEnd: '',
+      gradeScale: 10,
+      gradeMode: 'weighted',
+      targetGpa: 9.0,
+      theme: 'light'
+    },
+    subjects: [],
+    tasks: [],
+    projects: [],
+    exams: [],
+    notes: [],
+    folders: ['General'],
+    events: [],
+    schedule: [],
+    studyLogs: []
+  });
+
+  const Store = {
+    db: null,
+    load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) { this.db = DEFAULT_DB(); return; }
+        const parsed = JSON.parse(raw);
+        const base = DEFAULT_DB();
+        this.db = {
+          ...base,
+          ...parsed,
+          settings: { ...base.settings, ...(parsed.settings || {}) }
+        };
+      } catch (e) {
+        console.error('Error cargando base de datos local:', e);
+        this.db = DEFAULT_DB();
+      }
+    },
+    save() {
+      try {
+        this.db.meta.updatedAt = new Date().toISOString();
+        const serialized = JSON.stringify(this.db);
+        localStorage.setItem(STORAGE_KEY, serialized);
+        this.updateStorageBadge(serialized.length);
+      } catch (e) {
+        UI.toast('Límite de almacenamiento del navegador alcanzado. Elimina archivos adjuntos grandes o exporta un respaldo.', 'error');
+      }
+    },
+    updateStorageBadge(bytes) {
+      const el = document.getElementById('storageBadge');
+      if (!el) return;
+      const kb = Math.round((bytes || JSON.stringify(this.db).length) / 1024);
+      el.textContent = `${kb} KB`;
+    },
+    getSubject(id) { return this.db.subjects.find(s => s.id === id) || null; }
+  };
+
+  /* =========================================================
+     3. MOTOR MATEMÁTICO DE CALIFICACIONES Y FUNCIONES INTELIGENTES
+     ========================================================= */
+  const GradeEngine = {
+    getSubjectItems(subjectId) {
+      const tasks = Store.db.tasks
+        .filter(t => t.subjectId === subjectId)
+        .map(t => ({ kind: 'task', id: t.id, title: t.title, weight: Number(t.weight) || 0, grade: isGraded(t.grade) ? Number(t.grade) : null, date: t.dueDate || t.assignedDate || '' }));
+      const exams = Store.db.exams
+        .filter(e => e.subjectId === subjectId)
+        .map(e => ({ kind: 'exam', id: e.id, title: e.name, weight: Number(e.weight) || 0, grade: isGraded(e.grade) ? Number(e.grade) : null, date: e.date || '' }));
+      return [...tasks, ...exams];
+    },
+    getTotalAssignedWeight(subjectId, excludeKind = null, excludeId = null) {
+      return round2(this.getSubjectItems(subjectId)
+        .filter(i => !(i.kind === excludeKind && i.id === excludeId))
+        .reduce((acc, i) => acc + (Number(i.weight) || 0), 0));
+    },
+    validateWeight(subjectId, newWeight, excludeKind = null, excludeId = null) {
+      if (!subjectId) return { ok: true };
+      const w = Number(newWeight) || 0;
+      if (w < 0 || w > 100) return { ok: false, msg: 'La ponderación debe estar entre 0% y 100%.' };
+      const existing = this.getTotalAssignedWeight(subjectId, excludeKind, excludeId);
+      if (round2(existing + w) > 100) {
+        return { ok: false, msg: `Ponderación excedida: esta materia ya tiene ${existing}% asignado (disponible: ${round2(100 - existing)}%).` };
+      }
+      return { ok: true };
+    },
+    computeSubjectStats(subjectId, mode = Store.db.settings.gradeMode) {
+      const items = this.getSubjectItems(subjectId);
+      const graded = items.filter(i => isGraded(i.grade));
+      const totalAssignedWeight = round2(items.reduce((a, i) => a + i.weight, 0));
+      const weightedGraded = graded.filter(i => i.weight > 0);
+      const evaluatedWeight = round2(weightedGraded.reduce((a, i) => a + i.weight, 0));
+      const earnedPoints = weightedGraded.reduce((a, i) => a + (i.grade * (i.weight / 100)), 0);
+
+      const simpleAvg = graded.length ? round2(graded.reduce((a, i) => a + i.grade, 0) / graded.length) : null;
+      const weightedAvg = evaluatedWeight > 0 ? round2(earnedPoints / (evaluatedWeight / 100)) : null;
+
+      return {
+        items,
+        gradedCount: graded.length,
+        ungradedCount: items.length - graded.length,
+        totalAssignedWeight,
+        evaluatedWeight,
+        earnedPoints: round2(earnedPoints),
+        simpleAvg,
+        weightedAvg,
+        average: mode === 'simple' ? simpleAvg : (weightedAvg !== null ? weightedAvg : simpleAvg)
+      };
+    },
+    computeOverallAverage(mode = Store.db.settings.gradeMode) {
+      const activeSubjects = Store.db.subjects.filter(s => s.status !== 'archivada');
+      const avgs = activeSubjects
+        .map(s => this.computeSubjectStats(s.id, mode).average)
+        .filter(a => a !== null);
+      if (!avgs.length) return null;
+      return round2(avgs.reduce((a, b) => a + b, 0) / avgs.length);
+    },
+    simulateTarget(subjectId, targetGrade, remainingWeightOverride = null) {
+      const scale = Number(Store.db.settings.gradeScale) || 10;
+      const stats = this.computeSubjectStats(subjectId, 'weighted');
+      const remWeight = remainingWeightOverride !== null && remainingWeightOverride !== ''
+        ? Number(remainingWeightOverride)
+        : round2(100 - stats.evaluatedWeight);
+      if (remWeight <= 0) return { status: 'complete', msg: 'Ya se evaluó el 100% ponderado de esta materia.', stats };
+      const needed = round2((targetGrade - stats.earnedPoints) / (remWeight / 100));
+      const maxPossible = round2(stats.earnedPoints + scale * (remWeight / 100));
+      if (needed <= 0) return { status: 'secured', needed: 0, remWeight, maxPossible, msg: `Meta asegurada. Ya acumulaste ${stats.earnedPoints} de ${targetGrade} puntos ponderados.` };
+      if (needed > scale) return { status: 'impossible', needed, remWeight, maxPossible, msg: `Meta inalcanzable con el ${remWeight}% restante (requerirías ${needed}/${scale}). Tu máximo alcanzable es ${maxPossible}/${scale}.` };
+      return { status: 'achievable', needed, remWeight, maxPossible, msg: `Necesitas promediar ${needed} / ${scale} en el ${remWeight}% restante para alcanzar ${targetGrade}.` };
+    }
+  };
+
+  const SmartEngine = {
+    effectiveTaskStatus(t) {
+      if (t.status === 'entregada') return 'entregada';
+      if (t.dueDate && parseDate(t.dueDate) < new Date()) return 'atrasada';
+      return t.status || 'pendiente';
+    },
+    priorityScore(t) {
+      const status = this.effectiveTaskStatus(t);
+      if (status === 'entregada') return -1;
+      let score = 0;
+      const d = daysUntil(t.dueDate);
+      if (d !== null) {
+        if (d < 0) score += 120 + Math.min(30, Math.abs(d) * 3);
+        else if (d === 0) score += 100;
+        else if (d <= 2) score += 75;
+        else if (d <= 5) score += 45;
+        else if (d <= 10) score += 20;
+      }
+      if (t.priority === 'alta') score += 35;
+      else if (t.priority === 'media') score += 18;
+      else score += 6;
+      score += (Number(t.weight) || 0) * 0.6;
+      return Math.round(score);
+    },
+    getConflicts() {
+      const byDay = {};
+      const push = (dateStr, label, type) => {
+        if (!dateStr) return;
+        const day = dateStr.slice(0, 10);
+        if (day < todayISO()) return;
+        if (!byDay[day]) byDay[day] = [];
+        byDay[day].push({ label, type });
+      };
+      Store.db.tasks.filter(t => t.status !== 'entregada').forEach(t => push(t.dueDate, t.title, 'Entrega'));
+      Store.db.exams.forEach(e => push(e.date, e.name, 'Examen'));
+      Store.db.projects.forEach(p => push(p.dueDate, p.name, 'Proyecto'));
+      return Object.entries(byDay).filter(([, items]) => items.length >= 2).sort((a, b) => a[0].localeCompare(b[0]));
+    },
+    getAlerts() {
+      const alerts = [];
+      const overdue = Store.db.tasks.filter(t => this.effectiveTaskStatus(t) === 'atrasada');
+      if (overdue.length) {
+        alerts.push({ level: 'danger', title: `${overdue.length} actividad(es) atrasada(s)`, detail: overdue.slice(0, 3).map(t => t.title).join(', ') });
+      }
+      const dueSoon = Store.db.tasks.filter(t => {
+        if (this.effectiveTaskStatus(t) === 'entregada' || this.effectiveTaskStatus(t) === 'atrasada') return false;
+        const d = daysUntil(t.dueDate);
+        return d !== null && d >= 0 && d <= 3;
+      });
+      if (dueSoon.length) {
+        alerts.push({ level: 'warning', title: `${dueSoon.length} entrega(s) en las próximas 72 h`, detail: dueSoon.slice(0, 3).map(t => `${t.title} (${formatDate(t.dueDate)})`).join(' · ') });
+      }
+      const examsSoon = Store.db.exams.filter(e => {
+        const d = daysUntil(e.date);
+        return d !== null && d >= 0 && d <= 7;
+      });
+      if (examsSoon.length) {
+        alerts.push({ level: 'info', title: `${examsSoon.length} examen(es) en los próximos 7 días`, detail: examsSoon.map(e => `${e.name} (${daysUntil(e.date)} d)`).join(' · ') });
+      }
+      const conflicts = this.getConflicts();
+      if (conflicts.length) {
+        const [day, items] = conflicts[0];
+        alerts.push({ level: 'warning', title: `Fecha conflictiva detectada: ${formatDate(day)}`, detail: `${items.length} compromisos coinciden (${items.map(i => i.label).join(', ')}).` });
+      }
+      return alerts;
+    },
+    getWeeklyRecommendations() {
+      const recs = [];
+      const overdue = Store.db.tasks.filter(t => this.effectiveTaskStatus(t) === 'atrasada');
+      if (overdue.length) recs.push(`Regulariza primero las ${overdue.length} tareas atrasadas antes de abrir nuevos frentes.`);
+      const nextWeekTasks = Store.db.tasks.filter(t => {
+        const d = daysUntil(t.dueDate);
+        return t.status !== 'entregada' && d !== null && d >= 0 && d <= 7;
+      });
+      if (nextWeekTasks.length >= 4) recs.push(`Tienes ${nextWeekTasks.length} entregas en los próximos 7 días: bloquea bloques de 90 min diarios priorizando las de mayor porcentaje.`);
+      const lowPrepExam = Store.db.exams
+        .filter(e => { const d = daysUntil(e.date); return d !== null && d >= 0 && d <= 14 && (Number(e.prepLevel) || 0) < 50; })
+        .sort((a, b) => a.date.localeCompare(b.date))[0];
+      if (lowPrepExam) recs.push(`El examen "${lowPrepExam.name}" es en ${daysUntil(lowPrepExam.date)} días y tu preparación está en ${lowPrepExam.prepLevel || 0}%. Genera un plan de estudio en el módulo de Exámenes.`);
+      const conflicts = this.getConflicts();
+      if (conflicts.length) recs.push(`Adelanta al menos una entrega del ${formatDate(conflicts[0][0])} para evitar saturación.`);
+      if (!recs.length && (Store.db.subjects.length || Store.db.tasks.length)) {
+        recs.push('Tu carga semanal está equilibrada. Aprovecha para repasar apuntes o avanzar en proyectos de largo plazo.');
+      }
+      return recs;
+    },
+    generateStudyPlan(exam) {
+      const d = daysUntil(exam.date);
+      const pendingTopics = (exam.topics || []).filter(t => !t.done).map(t => t.text);
+      const allTopics = pendingTopics.length ? pendingTopics : (exam.topics || []).map(t => t.text);
+      const days = Math.max(1, Math.min(14, (d && d > 1) ? d - 1 : 3));
+      const plan = [];
+      const baseDate = new Date();
+      for (let i = 0; i < days; i++) {
+        const dt = new Date(baseDate);
+        dt.setDate(dt.getDate() + i);
+        const iso = dt.toISOString().slice(0, 10);
+        if (i === days - 1 && days > 1) {
+          plan.push({ day: iso, focus: 'Repaso general, autoevaluación y resolución de dudas clave.' });
+        } else if (allTopics.length) {
+          const perDay = Math.ceil(allTopics.length / Math.max(1, days - (days > 1 ? 1 : 0)));
+          const slice = allTopics.slice(i * perDay, (i + 1) * perDay);
+          plan.push({ day: iso, focus: slice.length ? `Estudiar y sintetizar: ${slice.join(' · ')}` : 'Práctica activa con ejercicios y guías.' });
+        } else {
+          plan.push({ day: iso, focus: `Bloque de estudio ${i + 1}: revisión de apuntes, guías y práctica.` });
+        }
+      }
+      return plan;
+    }
+  };
+
+  /* =========================================================
+     4. GRÁFICAS SVG NATIVAS (SIN DEPENDENCIAS EXTERNAS)
+     ========================================================= */
+  const Charts = {
+    barChart(items, maxVal = 10, emptyMsg = 'Sin datos suficientes para graficar.') {
+      if (!items.length) return `<div class="card-sub" style="padding:26px 0;text-align:center;">${esc(emptyMsg)}</div>`;
+      const h = 195, padL = 34, padB = 34, padT = 18, padR = 12;
+      const w = Math.max(360, items.length * 74 + padL + padR);
+      const chartH = h - padT - padB;
+      const barW = Math.min(38, Math.max(18, (w - padL - padR) / items.length - 20));
+      const step = (w - padL - padR) / items.length;
+      const gridLines = [0, 0.25, 0.5, 0.75, 1].map(f => {
+        const y = padT + chartH * (1 - f);
+        const val = round2(maxVal * f);
+        return `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3"/>
+                <text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="var(--text-subtle)">${val}</text>`;
+      }).join('');
+      const bars = items.map((it, idx) => {
+        const val = Math.max(0, Math.min(maxVal, Number(it.value) || 0));
+        const bh = (val / maxVal) * chartH;
+        const x = padL + idx * step + (step - barW) / 2;
+        const y = padT + chartH - bh;
+        const shortLabel = it.label.length > 10 ? it.label.slice(0, 9) + '…' : it.label;
+        return `<g>
+          <rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="5" fill="${esc(it.color || '#2563eb')}">
+            <title>${esc(it.label)}: ${val}</title>
+          </rect>
+          <text x="${x + barW/2}" y="${y - 5}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">${val}</text>
+          <text x="${x + barW/2}" y="${h - 12}" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">${esc(shortLabel)}</text>
+        </g>`;
+      }).join('');
+      return `<div style="overflow-x:auto;"><svg viewBox="0 0 ${w} ${h}" style="width:100%;min-width:300px;height:195px;display:block;">${gridLines}${bars}</svg></div>`;
+    },
+    donutChart(segments, centerLabel = '') {
+      const total = segments.reduce((a, s) => a + s.value, 0);
+      if (!total) return `<div class="card-sub" style="padding:26px 0;text-align:center;">Sin registros todavía.</div>`;
+      const r = 56, cx = 74, cy = 74, circ = 2 * Math.PI * r;
+      let offset = 0;
+      const circles = segments.filter(s => s.value > 0).map(s => {
+        const dash = (s.value / total) * circ;
+        const el = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="18"
+          stroke-dasharray="${dash} ${circ - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})">
+          <title>${esc(s.label)}: ${s.value}</title></circle>`;
+        offset += dash;
+        return el;
+      }).join('');
+      const legend = segments.map(s => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;margin-bottom:6px;">
+          <span style="display:flex;align-items:center;gap:7px;"><span class="dot" style="background:${s.color}"></span>${esc(s.label)}</span>
+          <strong>${s.value} (${Math.round((s.value / total) * 100)}%)</strong>
+        </div>`).join('');
+      return `<div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+        <svg width="148" height="148" viewBox="0 0 148 148">
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--surface-hover)" stroke-width="18"/>
+          ${circles}
+          <text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="16" font-weight="800" fill="var(--text)">${esc(centerLabel || total)}</text>
+        </svg>
+        <div style="flex:1;min-width:150px;">${legend}</div>
+      </div>`;
+    },
+    lineChart(points, maxVal = 10) {
+      if (points.length < 2) return `<div class="card-sub" style="padding:26px 0;text-align:center;">Registra al menos 2 calificaciones con fecha para ver tu evolución.</div>`;
+      const w = 480, h = 180, padL = 34, padR = 16, padT = 18, padB = 30;
+      const cw = w - padL - padR, ch = h - padT - padB;
+      const coords = points.map((p, i) => ({
+        x: padL + (i / (points.length - 1)) * cw,
+        y: padT + ch - (Math.max(0, Math.min(maxVal, p.value)) / maxVal) * ch,
+        ...p
+      }));
+      const pathD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x} ${c.y}`).join(' ');
+      const areaD = `${pathD} L ${coords[coords.length - 1].x} ${padT + ch} L ${coords[0].x} ${padT + ch} Z`;
+      return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:185px;display:block;">
+        <defs><linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2563eb" stop-opacity="0.25"/><stop offset="100%" stop-color="#2563eb" stop-opacity="0"/></linearGradient></defs>
+        <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="var(--border)" stroke-dasharray="3 3"/>
+        <line x1="${padL}" y1="${padT + ch/2}" x2="${w - padR}" y2="${padT + ch/2}" stroke="var(--border)" stroke-dasharray="3 3"/>
+        <line x1="${padL}" y1="${padT + ch}" x2="${w - padR}" y2="${padT + ch}" stroke="var(--border)"/>
+        <text x="${padL-6}" y="${padT+4}" text-anchor="end" font-size="10" fill="var(--text-subtle)">${maxVal}</text>
+        <text x="${padL-6}" y="${padT+ch/2+4}" text-anchor="end" font-size="10" fill="var(--text-subtle)">${round2(maxVal/2)}</text>
+        <text x="${padL-6}" y="${padT+ch+4}" text-anchor="end" font-size="10" fill="var(--text-subtle)">0</text>
+        <path d="${areaD}" fill="url(#lineGrad)"/>
+        <path d="${pathD}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>
+        ${coords.map(c => `<circle cx="${c.x}" cy="${c.y}" r="4" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.5"><title>${esc(c.label)}: ${c.value}</title></circle>`).join('')}
+        ${coords.filter((_, i) => i === 0 || i === coords.length - 1 || i === Math.floor(coords.length/2)).map(c =>
+          `<text x="${c.x}" y="${h - 10}" text-anchor="middle" font-size="10" fill="var(--text-muted)">${esc(c.shortDate)}</text>`).join('')}
+      </svg>`;
+    }
+  };
+
+  /* =========================================================
+     5. NAVEGACIÓN, ESTADO DE UI E ICONOS
+     ========================================================= */
+  const ICONS = {
+    dashboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>',
+    subjects: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+    calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+    tasks: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+    projects: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
+    grades: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>',
+    exams: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+    notes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+    schedule: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>',
+    analytics: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+    settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+  };
+
+  const NAV_ITEMS = [
+    { id: 'dashboard', label: 'Dashboard', section: 'General' },
+    { id: 'subjects', label: 'Mis materias', section: 'Académico' },
+    { id: 'calendar', label: 'Calendario académico', section: 'Académico' },
+    { id: 'tasks', label: 'Tareas y actividades', section: 'Académico' },
+    { id: 'projects', label: 'Proyectos', section: 'Académico' },
+    { id: 'grades', label: 'Calificaciones', section: 'Evaluación' },
+    { id: 'exams', label: 'Exámenes y evaluaciones', section: 'Evaluación' },
+    { id: 'notes', label: 'Apuntes y biblioteca', section: 'Conocimiento' },
+    { id: 'schedule', label: 'Horarios', section: 'Conocimiento' },
+    { id: 'analytics', label: 'Estadísticas y progreso', section: 'Sistema' },
+    { id: 'settings', label: 'Configuración', section: 'Sistema' }
+  ];
+
+  const State = {
+    route: 'dashboard',
+    globalSearch: '',
+    subjectDetailId: null,
+    subjectDetailTab: 'tasks',
+    subjectFilter: 'todas',
+    taskView: 'list', // list | kanban
+    taskFilters: { subject: 'all', priority: 'all', date: 'all', sort: 'due', search: '' },
+    calView: 'month', // month | week | day | agenda
+    calDate: new Date(),
+    selectedNoteId: null,
+    noteFilters: { subject: 'all', folder: 'all', favOnly: false, search: '' },
+    simSubjectId: '',
+    simTarget: '',
+    simRemWeight: '',
+    timerRunning: false,
+    timerSeconds: 0,
+    timerInterval: null,
+    timerSubjectId: ''
+  };
+
+  const UI = {
+    toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('open', open);
+      document.getElementById('sidebarOverlay').classList.toggle('open', open);
+    },
+    toast(msg, type = 'info') {
+      const c = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 3200);
+    },
+    renderSidebar() {
+      const nav = document.getElementById('sidebarNav');
+      const overdueCount = Store.db.tasks.filter(t => SmartEngine.effectiveTaskStatus(t) === 'atrasada').length;
+      const pendingCount = Store.db.tasks.filter(t => SmartEngine.effectiveTaskStatus(t) !== 'entregada').length;
+      let lastSection = '';
+      nav.innerHTML = NAV_ITEMS.map(item => {
+        let secHtml = '';
+        if (item.section !== lastSection) {
+          lastSection = item.section;
+          secHtml = `<div class="nav-section-label">${item.section}</div>`;
+        }
+        let pill = '';
+        if (item.id === 'tasks' && pendingCount) {
+          pill = `<span class="nav-pill ${overdueCount ? 'danger' : ''}">${pendingCount}</span>`;
+        } else if (item.id === 'subjects' && Store.db.subjects.length) {
+          pill = `<span class="nav-pill">${Store.db.subjects.filter(s => s.status === 'activa').length}</span>`;
+        }
+        return `${secHtml}<button class="nav-item ${State.route === item.id ? 'active' : ''}" onclick="App.navigate('${item.id}')">
+          ${ICONS[item.id]}<span>${item.label}</span>${pill}
+        </button>`;
+      }).join('');
+      document.getElementById('sidebarTermLabel').textContent = Store.db.settings.termName || 'Periodo Actual';
+      Store.updateStorageBadge();
+    },
+    renderThemeBtn() {
+      const isDark = Store.db.settings.theme === 'dark';
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      document.getElementById('themeBtn').innerHTML = isDark ? ICONS.sun : ICONS.moon;
+    }
+  };
+
+  /* =========================================================
+     6. VISTAS DE LOS 11 MÓDULOS
+     ========================================================= */
+  const Views = {
+    /* ---------- 1. DASHBOARD ---------- */
+    dashboard() {
+      const s = Store.db.settings;
+      const hour = new Date().getHours();
+      const greet = hour < 12 ? 'Buenos días' : hour < 19 ? 'Buenas tardes' : 'Buenas noches';
+      const namePart = s.userName ? `, ${esc(s.userName)}` : '';
+      const todayStr = new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+      const activeSubjects = Store.db.subjects.filter(x => x.status === 'activa');
+      const totalTasks = Store.db.tasks.length;
+      const doneTasks = Store.db.tasks.filter(t => t.status === 'entregada').length;
+      const pendingTasks = Store.db.tasks.filter(t => t.status !== 'entregada');
+      const completionPct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
+      const overallAvg = GradeEngine.computeOverallAverage();
+
+      // Period progress
+      let termPct = null;
+      if (s.termStart && s.termEnd) {
+        const a = new Date(s.termStart + 'T00:00:00'), b = new Date(s.termEnd + 'T23:59:59'), now = new Date();
+        if (b > a) termPct = Math.max(0, Math.min(100, Math.round(((now - a) / (b - a)) * 100)));
+      }
+
+      const alerts = SmartEngine.getAlerts();
+      const priorityTasks = [...pendingTasks]
+        .sort((a, b) => SmartEngine.priorityScore(b) - SmartEngine.priorityScore(a))
+        .slice(0, 5);
+      const upcomingExams = Store.db.exams
+        .filter(e => { const d = daysUntil(e.date); return d !== null && d >= 0; })
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .slice(0, 4);
+
+      const chartData = activeSubjects.map(sub => ({
+        label: sub.code || sub.name,
+        value: GradeEngine.computeSubjectStats(sub.id).average ?? 0,
+        color: sub.color || '#2563eb'
+      })).filter((_, i) => GradeEngine.computeSubjectStats(activeSubjects[i].id).average !== null);
+
+      return `
+        <div class="toolbar" style="margin-bottom:16px;">
+          <div>
+            <h2 style="font-size:22px;font-weight:800;letter-spacing:-0.02em;">${greet}${namePart}</h2>
+            <p class="card-sub" style="text-transform:capitalize;">${esc(todayStr)}${s.institution ? ' · ' + esc(s.institution) : ''}</p>
+          </div>
+          <div class="toolbar-group">
+            <button class="btn btn-sm" onclick="Modals.openSubject()">+ Materia</button>
+            <button class="btn btn-sm" onclick="Modals.openTask()">+ Tarea</button>
+            <button class="btn btn-primary btn-sm" onclick="Modals.openExam()">+ Examen</button>
+          </div>
+        </div>
+
+        ${termPct !== null ? `
+        <div class="card" style="margin-bottom:18px;padding:14px 18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;font-size:12.5px;">
+            <strong>Progreso de ${esc(s.termName || 'periodo académico')}</strong>
+            <span class="badge badge-accent">${termPct}% completado (${formatDate(s.termStart)} → ${formatDate(s.termEnd)})</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${termPct}%"></div></div>
+        </div>` : ''}
+
+        <div class="kpi-grid">
+          <div class="card kpi-card card-hover" onclick="App.navigate('subjects')" style="cursor:pointer;">
+            <div class="kpi-label">Materias activas</div>
+            <div class="kpi-value">${activeSubjects.length}</div>
+            <div class="kpi-meta">${Store.db.subjects.length} registradas en total</div>
+          </div>
+          <div class="card kpi-card card-hover" onclick="App.navigate('tasks')" style="cursor:pointer;">
+            <div class="kpi-label">Actividades pendientes</div>
+            <div class="kpi-value">${pendingTasks.length}</div>
+            <div class="kpi-meta">${Store.db.tasks.filter(t => SmartEngine.effectiveTaskStatus(t) === 'atrasada').length} atrasadas</div>
+          </div>
+          <div class="card kpi-card card-hover" onclick="App.navigate('tasks')" style="cursor:pointer;">
+            <div class="kpi-label">Tareas completadas</div>
+            <div class="kpi-value">${completionPct}%</div>
+            <div class="progress-track" style="margin-top:6px;"><div class="progress-fill" style="width:${completionPct}%;background:var(--success);"></div></div>
+          </div>
+          <div class="card kpi-card card-hover" onclick="App.navigate('grades')" style="cursor:pointer;">
+            <div class="kpi-label">Promedio general</div>
+            <div class="kpi-value">${overallAvg !== null ? overallAvg : '—'}</div>
+            <div class="kpi-meta">Escala ${s.gradeScale} · ${s.gradeMode === 'weighted' ? 'Ponderado' : 'Simple'}</div>
+          </div>
+        </div>
+
+        ${alerts.length ? `
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-header" style="margin-bottom:10px;">
+            <div class="card-title">Alertas inteligentes</div>
+            <span class="badge badge-accent">Análisis automático</span>
+          </div>
+          ${alerts.map(a => `<div class="alert-strip alert-${a.level}">
+            <div><strong>${esc(a.title)}:</strong> ${esc(a.detail)}</div>
+          </div>`).join('')}
+        </div>` : ''}
+
+        <div class="grid-main-side">
+          <div style="display:flex;flex-direction:column;gap:18px;">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Prioridades del día</div>
+                  <div class="card-sub">Ordenadas automáticamente por vencimiento, prioridad y ponderación</div>
+                </div>
+                <button class="btn btn-sm" onclick="App.navigate('tasks')">Ver todas</button>
+              </div>
+              ${priorityTasks.length ? priorityTasks.map(t => this._taskRowCompact(t)).join('') : `
+                <div class="empty-state" style="padding:22px;">
+                  <p style="margin-bottom:10px;">No tienes actividades pendientes registradas.</p>
+                  <button class="btn btn-primary btn-sm" onclick="Modals.openTask()">Registrar actividad</button>
+                </div>`}
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Rendimiento por materia</div>
+                  <div class="card-sub">Promedio actual sobre escala de ${s.gradeScale}</div>
+                </div>
+                <button class="btn btn-sm" onclick="App.navigate('grades')">Abrir calificaciones</button>
+              </div>
+              ${Charts.barChart(chartData, Number(s.gradeScale) || 10, 'Registra calificaciones en tus tareas o exámenes para ver esta gráfica.')}
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:18px;">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Próximos exámenes</div>
+                <button class="btn btn-sm" onclick="App.navigate('exams')">Gestionar</button>
+              </div>
+              ${upcomingExams.length ? upcomingExams.map(e => {
+                const sub = Store.getSubject(e.subjectId);
+                const d = daysUntil(e.date);
+                return `<div class="list-item">
+                  <div style="min-width:0;">
+                    <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(e.name)}</div>
+                    <div class="card-sub">${sub ? esc(sub.name) : 'Sin materia'} · ${formatDate(e.date, true)}</div>
+                  </div>
+                  <span class="badge ${d <= 3 ? 'badge-danger' : 'badge-accent'}">${d === 0 ? 'Hoy' : `En ${d} d`}</span>
+                </div>`;
+              }).join('') : `<div class="card-sub" style="padding:10px 0;">Sin exámenes próximos programados.</div>`}
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Calendario resumido</div>
+                <button class="btn btn-sm" onclick="App.navigate('calendar')">Expandir</button>
+              </div>
+              ${this._miniCalendar()}
+            </div>
+          </div>
+        </div>
+      `;
+    },
+
+    _taskRowCompact(t) {
+      const sub = Store.getSubject(t.subjectId);
+      const status = SmartEngine.effectiveTaskStatus(t);
+      const d = daysUntil(t.dueDate);
+      const urgent = status === 'atrasada' || (d !== null && d <= 2);
+      return `<div class="list-item">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <input type="checkbox" ${status === 'entregada' ? 'checked' : ''} onchange="Actions.toggleTaskDone('${t.id}')" style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer;" />
+          <div style="min-width:0;">
+            <div style="font-weight:600;${status==='entregada'?'text-decoration:line-through;opacity:0.6;':''}">${esc(t.title)}</div>
+            <div class="card-sub" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+              ${sub ? `<span style="display:inline-flex;align-items:center;gap:4px;"><span class="dot" style="background:${esc(sub.color)}"></span>${esc(sub.name)}</span>` : ''}
+              <span>· ${formatDate(t.dueDate, true)}</span>
+              ${t.weight ? `<span>· ${t.weight}%</span>` : ''}
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          ${urgent ? `<span class="badge badge-danger">${status === 'atrasada' ? 'Atrasada' : (d === 0 ? 'Hoy' : 'Urgente')}</span>` : ''}
+          <span class="badge ${t.priority==='alta'?'badge-danger':t.priority==='media'?'badge-warning':'badge-neutral'}">${esc(t.priority)}</span>
+        </div>
+      </div>`;
+    },
+
+    _miniCalendar() {
+      const now = new Date();
+      const y = now.getFullYear(), m = now.getMonth();
+      const first = new Date(y, m, 1);
+      const startDay = (first.getDay() + 6) % 7; // Lun=0
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const eventDates = new Set(this._collectCalendarEvents().map(e => e.date.slice(0, 10)));
+      const headers = ['L','M','X','J','V','S','D'].map(d => `<div style="font-size:11px;font-weight:700;color:var(--text-subtle);padding-bottom:4px;">${d}</div>`).join('');
+      let cells = '';
+      for (let i = 0; i < startDay; i++) cells += `<div></div>`;
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        const isToday = iso === todayISO();
+        cells += `<div class="mini-cal-cell ${isToday ? 'today' : ''}" onclick="App.goToCalendarDate('${iso}')">${day}${eventDates.has(iso) ? '<div class="mini-cal-dot"></div>' : ''}</div>`;
+      }
+      return `<div style="font-size:12.5px;font-weight:700;margin-bottom:8px;text-transform:capitalize;">${now.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' })}</div>
+        <div class="mini-cal">${headers}${cells}</div>`;
+    },
+
+    /* ---------- 2. MIS MATERIAS ---------- */
+    subjects() {
+      if (State.subjectDetailId) return this._subjectDetail(State.subjectDetailId);
+      const list = Store.db.subjects.filter(s => State.subjectFilter === 'todas' || s.status === State.subjectFilter);
+
+      return `
+        <div class="toolbar">
+          <div class="tabs">
+            ${['todas','activa','finalizada','archivada'].map(st =>
+              `<button class="tab-btn ${State.subjectFilter===st?'active':''}" onclick="State.subjectFilter='${st}';App.render();">${st[0].toUpperCase()+st.slice(1)}</button>`
+            ).join('')}
+          </div>
+          <button class="btn btn-primary" onclick="Modals.openSubject()">+ Nueva materia</button>
+        </div>
+
+        ${list.length ? `<div class="grid-3">
+          ${list.map(s => {
+            const stats = GradeEngine.computeSubjectStats(s.id);
+            const pending = Store.db.tasks.filter(t => t.subjectId === s.id && t.status !== 'entregada').length;
+            return `<div class="card card-hover" style="border-top:4px solid ${esc(s.color || '#2563eb')};display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                  <div>
+                    <span class="badge badge-neutral" style="margin-bottom:6px;">${esc(s.code || 'SIN CÓDIGO')}</span>
+                    <h3 style="font-size:16px;font-weight:700;">${esc(s.name)}</h3>
+                    <div class="card-sub">${esc(s.teacher || 'Profesor no asignado')}</div>
+                  </div>
+                  <span class="badge ${s.status==='activa'?'badge-success':s.status==='finalizada'?'badge-accent':'badge-neutral'}">${esc(s.status)}</span>
+                </div>
+                ${s.description ? `<p class="card-sub" style="margin-top:8px;">${esc(s.description.slice(0, 110))}${s.description.length>110?'…':''}</p>` : ''}
+              </div>
+              <div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;background:var(--surface-2);border-radius:var(--radius-sm);margin-bottom:10px;font-size:12px;">
+                  <div><span class="card-sub">Promedio</span><div style="font-weight:800;font-size:16px;">${stats.average !== null ? stats.average : '—'}</div></div>
+                  <div><span class="card-sub">Pendientes</span><div style="font-weight:800;font-size:16px;">${pending}</div></div>
+                </div>
+                <div style="display:flex;gap:8px;">
+                  <button class="btn btn-primary btn-sm" style="flex:1;" onclick="State.subjectDetailId='${s.id}';State.subjectDetailTab='tasks';App.render();">Abrir espacio</button>
+                  <button class="btn btn-sm" onclick="Modals.openSubject('${s.id}')">Editar</button>
+                  <button class="btn btn-danger btn-sm" onclick="Actions.deleteSubject('${s.id}')">Eliminar</button>
+                </div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>` : `
+        <div class="empty-state">
+          <h3>No hay materias en esta vista</h3>
+          <p>Crea tus materias con profesor, objetivos, bibliografía y color identificador para centralizar tus tareas, proyectos, apuntes y calificaciones.</p>
+          <button class="btn btn-primary" onclick="Modals.openSubject()">+ Crear primera materia</button>
+        </div>`}
+      `;
+    },
+
+    _subjectDetail(id) {
+      const s = Store.getSubject(id);
+      if (!s) { State.subjectDetailId = null; return this.subjects(); }
+      const stats = GradeEngine.computeSubjectStats(s.id);
+      const tasks = Store.db.tasks.filter(t => t.subjectId === s.id);
+      const projects = Store.db.projects.filter(p => p.subjectId === s.id);
+      const exams = Store.db.exams.filter(e => e.subjectId === s.id);
+      const notes = Store.db.notes.filter(n => n.subjectId === s.id);
+      const tab = State.subjectDetailTab;
+
+      let body = '';
+      if (tab === 'tasks') {
+        body = `<div class="toolbar"><div class="card-title">Tareas de ${esc(s.name)} (${tasks.length})</div><button class="btn btn-primary btn-sm" onclick="Modals.openTask(null,'${s.id}')">+ Tarea</button></div>
+          ${tasks.length ? tasks.map(t => this._taskRowCompact(t)).join('') : '<div class="card-sub">Sin tareas registradas para esta materia.</div>'}`;
+      } else if (tab === 'projects') {
+        body = `<div class="toolbar"><div class="card-title">Proyectos (${projects.length})</div><button class="btn btn-primary btn-sm" onclick="Modals.openProject(null,'${s.id}')">+ Proyecto</button></div>
+          ${projects.length ? projects.map(p => this._projectCard(p)).join('') : '<div class="card-sub">Sin proyectos asociados.</div>'}`;
+      } else if (tab === 'grades') {
+        body = `<div class="card-header"><div class="card-title">Evaluación ponderada (${stats.totalAssignedWeight}% asignado · ${stats.evaluatedWeight}% evaluado)</div>
+          <span class="badge badge-accent">Promedio: ${stats.average !== null ? stats.average : 'Sin calificar'}</span></div>
+          ${stats.items.length ? `<div class="table-wrap"><table><thead><tr><th>Evaluación</th><th>Tipo</th><th>Ponderación</th><th>Calificación</th></tr></thead><tbody>
+            ${stats.items.map(i => `<tr><td>${esc(i.title)}</td><td>${i.kind==='exam'?'Examen':'Actividad'}</td><td>${i.weight}%</td><td>${isGraded(i.grade)?`<strong>${i.grade}</strong>`:'<span class="badge badge-neutral">Sin calificar</span>'}</td></tr>`).join('')}
+          </tbody></table></div>` : '<div class="card-sub">Agrega tareas o exámenes para consultar calificaciones aquí.</div>'}`;
+      } else if (tab === 'exams') {
+        body = `<div class="toolbar"><div class="card-title">Evaluaciones y exámenes (${exams.length})</div><button class="btn btn-primary btn-sm" onclick="Modals.openExam(null,'${s.id}')">+ Examen</button></div>
+          ${exams.length ? exams.map(e => `<div class="list-item"><div><strong>${esc(e.name)}</strong><div class="card-sub">${formatDate(e.date, true)} · Preparación: ${e.prepLevel||0}%</div></div>
+            <button class="btn btn-sm" onclick="Modals.openExam('${e.id}')">Editar</button></div>`).join('') : '<div class="card-sub">Sin exámenes registrados.</div>'}`;
+      } else if (tab === 'notes') {
+        body = `<div class="toolbar"><div class="card-title">Apuntes (${notes.length})</div><button class="btn btn-primary btn-sm" onclick="Actions.createNoteForSubject('${s.id}')">+ Apunte</button></div>
+          ${notes.length ? notes.map(n => `<div class="list-item"><div><strong>${esc(n.title)}</strong><div class="card-sub">Carpeta: ${esc(n.folder||'General')} · ${formatDate(n.updatedAt)}</div></div>
+            <button class="btn btn-sm" onclick="State.selectedNoteId='${n.id}';App.navigate('notes');">Abrir</button></div>`).join('') : '<div class="card-sub">Sin apuntes vinculados.</div>'}`;
+      } else {
+        body = `<div class="grid-2">
+          <div><h4 style="margin-bottom:8px;">Objetivos de aprendizaje</h4>
+            ${(s.objectives && s.objectives.length) ? `<ul style="padding-left:18px;">${s.objectives.map(o => `<li style="margin-bottom:5px;">${esc(o)}</li>`).join('')}</ul>` : '<p class="card-sub">No hay objetivos registrados.</p>'}
+          </div>
+          <div><h4 style="margin-bottom:8px;">Bibliografía</h4>
+            ${(s.bibliography && s.bibliography.length) ? `<ul style="padding-left:18px;">${s.bibliography.map(b => `<li style="margin-bottom:5px;">${esc(b)}</li>`).join('')}</ul>` : '<p class="card-sub">No hay referencias bibliográficas registradas.</p>'}
+          </div>
+        </div>`;
+      }
+
+      return `
+        <div style="margin-bottom:14px;">
+          <button class="btn btn-sm" onclick="State.subjectDetailId=null;App.render();">← Volver a Mis materias</button>
+        </div>
+        <div class="card" style="border-left:5px solid ${esc(s.color || '#2563eb')};margin-bottom:18px;">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                <span class="badge badge-neutral">${esc(s.code || 'MATERIA')}</span>
+                <span class="badge badge-success">${esc(s.status)}</span>
+              </div>
+              <h2 style="font-size:21px;font-weight:800;">${esc(s.name)}</h2>
+              <div class="card-sub">Profesor: ${esc(s.teacher || 'No definido')} · ${formatDate(s.startDate)} — ${formatDate(s.endDate)}</div>
+              ${s.description ? `<p style="margin-top:8px;color:var(--text-muted);">${esc(s.description)}</p>` : ''}
+            </div>
+            <div style="display:flex;gap:8px;align-items:flex-start;">
+              <button class="btn btn-sm" onclick="Modals.openSubject('${s.id}')">Editar materia</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabs" style="margin-bottom:16px;flex-wrap:wrap;">
+          ${[['tasks','Tareas'],['projects','Proyectos'],['grades','Calificaciones'],['exams','Evaluaciones'],['notes','Apuntes'],['info','Objetivos y Bibliografía']].map(([k,l]) =>
+            `<button class="tab-btn ${tab===k?'active':''}" onclick="State.subjectDetailTab='${k}';App.render();">${l}</button>`
+          ).join('')}
+        </div>
+        <div class="card">${body}</div>
+      `;
+    },
+
+    /* ---------- 3. CALENDARIO ACADÉMICO ---------- */
+    _collectCalendarEvents() {
+      const evs = [];
+      Store.db.tasks.forEach(t => {
+        if (t.dueDate) evs.push({ id: t.id, source: 'task', title: t.title, date: t.dueDate.slice(0,10), time: t.dueDate.includes('T') ? t.dueDate.slice(11,16) : '', category: 'entrega', color: '#2563eb', subjectId: t.subjectId });
+      });
+      Store.db.exams.forEach(e => {
+        if (e.date) evs.push({ id: e.id, source: 'exam', title: `Examen: ${e.name}`, date: e.date.slice(0,10), time: e.date.includes('T') ? e.date.slice(11,16) : '', category: 'examen', color: '#dc2626', subjectId: e.subjectId });
+      });
+      Store.db.projects.forEach(p => {
+        if (p.dueDate) evs.push({ id: p.id, source: 'project', title: `Proyecto: ${p.name}`, date: p.dueDate.slice(0,10), time: '', category: 'proyecto', color: '#7c3aed', subjectId: p.subjectId });
+      });
+      Store.db.events.forEach(ev => {
+        const colors = { entrega:'#2563eb', examen:'#dc2626', clase:'#059669', proyecto:'#7c3aed', personal:'#d97706' };
+        evs.push({ id: ev.id, source: 'event', title: ev.title, date: ev.date, time: ev.startTime || '', category: ev.category || 'personal', color: colors[ev.category] || '#d97706', subjectId: ev.subjectId });
+      });
+      return evs;
+    },
+
+    calendar() {
+      const ref = new Date(State.calDate);
+      const y = ref.getFullYear(), m = ref.getMonth();
+      const allEvents = this._collectCalendarEvents();
+      const upcoming = allEvents.filter(e => { const d = daysUntil(e.date); return d !== null && d >= 0 && d <= 5; }).sort((a,b) => a.date.localeCompare(b.date));
+
+      let viewHtml = '';
+      if (State.calView === 'month') {
+        const first = new Date(y, m, 1);
+        const offset = (first.getDay() + 6) % 7;
+        const start = new Date(y, m, 1 - offset);
+        const cells = [];
+        for (let i = 0; i < 42; i++) {
+          const d = new Date(start); d.setDate(start.getDate() + i);
+          const iso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+          const dayEvs = allEvents.filter(e => e.date === iso);
+          // Add recurring classes for this weekday (1=Lun..6=Sab)
+          const wd = d.getDay();
+          const classes = Store.db.schedule.filter(sc => Number(sc.day) === wd).map(sc => {
+            const sub = Store.getSubject(sc.subjectId);
+            return { title: `${sc.startTime} ${sub ? sub.name : 'Clase'}`, color: '#059669', source: 'schedule', id: sc.id };
+          });
+          const merged = [...dayEvs, ...classes];
+          cells.push(`<div class="cal-cell ${d.getMonth()!==m?'other-month':''} ${iso===todayISO()?'today':''}">
+            <div class="cal-num"><span>${d.getDate()}</span><button class="btn btn-sm" style="padding:0 5px;font-size:11px;border:none;background:transparent;" onclick="Modals.openEvent(null,'${iso}')" title="Agregar evento">+</button></div>
+            ${merged.slice(0,3).map(ev => `<div class="cal-event-chip" style="background:${ev.color};" onclick="Actions.openCalendarItem('${ev.source}','${ev.id}')" title="${esc(ev.title)}">${esc(ev.title)}</div>`).join('')}
+            ${merged.length > 3 ? `<div style="font-size:10.5px;color:var(--text-muted);">+${merged.length - 3} más</div>` : ''}
+          </div>`);
+        }
+        viewHtml = `<div class="cal-month-grid">
+          ${['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(h => `<div class="cal-day-head">${h}</div>`).join('')}
+          ${cells.join('')}
+        </div>`;
+      } else if (State.calView === 'week') {
+        const wd = (ref.getDay() + 6) % 7;
+        const monday = new Date(ref); monday.setDate(ref.getDate() - wd);
+        viewHtml = `<div class="schedule-grid" style="grid-template-columns:repeat(7,1fr);">
+          ${Array.from({length:7}).map((_,i) => {
+            const d = new Date(monday); d.setDate(monday.getDate() + i);
+            const iso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+            const dayEvs = allEvents.filter(e => e.date === iso);
+            const classes = Store.db.schedule.filter(sc => Number(sc.day) === d.getDay());
+            return `<div class="schedule-col" style="${iso===todayISO()?'border-color:var(--accent);':''}">
+              <div style="font-weight:700;font-size:12.5px;margin-bottom:8px;display:flex;justify-content:space-between;">
+                <span>${d.toLocaleDateString('es-MX',{weekday:'short',day:'numeric'})}</span>
+                <button class="btn btn-sm" style="padding:0 5px;" onclick="Modals.openEvent(null,'${iso}')">+</button>
+              </div>
+              ${classes.map(c => { const sub = Store.getSubject(c.subjectId); return `<div class="schedule-block" style="border-left-color:#059669;font-size:11.5px;"><strong>${esc(c.startTime)}</strong> ${esc(sub?sub.name:'Clase')}</div>`; }).join('')}
+              ${dayEvs.map(ev => `<div class="schedule-block" style="border-left-color:${ev.color};font-size:11.5px;cursor:pointer;" onclick="Actions.openCalendarItem('${ev.source}','${ev.id}')"><strong>${esc(ev.time || ev.category)}</strong><div>${esc(ev.title)}</div></div>`).join('')}
+            </div>`;
+          }).join('')}
+        </div>`;
+      } else if (State.calView === 'day') {
+        const iso = `${y}-${String(m+1).padStart(2,'0')}-${String(ref.getDate()).padStart(2,'0')}`;
+        const dayEvs = allEvents.filter(e => e.date === iso);
+        const classes = Store.db.schedule.filter(sc => Number(sc.day) === ref.getDay());
+        viewHtml = `<div class="card">
+          <div class="card-header"><div class="card-title">${ref.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>
+          <button class="btn btn-primary btn-sm" onclick="Modals.openEvent(null,'${iso}')">+ Evento en este día</button></div>
+          ${classes.map(c => { const sub = Store.getSubject(c.subjectId); return `<div class="list-item"><div style="display:flex;gap:10px;align-items:center;"><span class="dot" style="background:#059669"></span><div><strong>${esc(sub?sub.name:'Clase')}</strong><div class="card-sub">${esc(c.startTime)} - ${esc(c.endTime)} · ${esc(c.room||'Sin aula')}</div></div></div><span class="badge badge-success">Clase</span></div>`; }).join('')}
+          ${dayEvs.map(ev => `<div class="list-item"><div style="display:flex;gap:10px;align-items:center;"><span class="dot" style="background:${ev.color}"></span><div><strong>${esc(ev.title)}</strong><div class="card-sub">${esc(ev.time || 'Todo el día')}</div></div></div><button class="btn btn-sm" onclick="Actions.openCalendarItem('${ev.source}','${ev.id}')">Abrir</button></div>`).join('')}
+          ${!dayEvs.length && !classes.length ? '<div class="card-sub">No hay clases ni eventos para este día.</div>' : ''}
+        </div>`;
+      } else {
+        const sorted = [...allEvents].sort((a,b) => a.date.localeCompare(b.date));
+        viewHtml = `<div class="card">
+          <div class="card-title" style="margin-bottom:12px;">Agenda cronológica (${sorted.length})</div>
+          ${sorted.length ? sorted.map(ev => `<div class="list-item">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="dot" style="background:${ev.color}"></span>
+              <div><strong>${esc(ev.title)}</strong><div class="card-sub">${formatDate(ev.date)} ${ev.time ? '· ' + esc(ev.time) : ''}</div></div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span class="badge badge-neutral">${esc(ev.category)}</span>
+              <button class="btn btn-sm" onclick="Actions.openCalendarItem('${ev.source}','${ev.id}')">Ver</button>
+            </div>
+          </div>`).join('') : '<div class="card-sub">Tu agenda está vacía.</div>'}
+        </div>`;
+      }
+
+      return `
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <button class="btn btn-sm" onclick="Actions.shiftCalendar(-1)">←</button>
+            <button class="btn btn-sm" onclick="State.calDate=new Date();App.render();">Hoy</button>
+            <button class="btn btn-sm" onclick="Actions.shiftCalendar(1)">→</button>
+            <strong style="font-size:15px;text-transform:capitalize;margin-left:6px;">${ref.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' })}</strong>
+          </div>
+          <div class="toolbar-group">
+            <div class="tabs">
+              ${[['month','Mensual'],['week','Semanal'],['day','Diaria'],['agenda','Agenda']].map(([k,l]) =>
+                `<button class="tab-btn ${State.calView===k?'active':''}" onclick="State.calView='${k}';App.render();">${l}</button>`
+              ).join('')}
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="Modals.openEvent()">+ Nuevo evento</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px;font-size:12px;">
+          <span style="display:inline-flex;align-items:center;gap:5px;"><span class="dot" style="background:#2563eb"></span>Entregas</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;"><span class="dot" style="background:#dc2626"></span>Exámenes</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;"><span class="dot" style="background:#059669"></span>Clases</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;"><span class="dot" style="background:#7c3aed"></span>Proyectos</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;"><span class="dot" style="background:#d97706"></span>Eventos personales</span>
+        </div>
+
+        ${upcoming.length ? `<div class="alert-strip alert-info" style="margin-bottom:14px;"><strong>Próximos 5 días:</strong>&nbsp;${upcoming.slice(0,4).map(u => `${esc(u.title)} (${formatDate(u.date)})`).join(' · ')}</div>` : ''}
+
+        ${viewHtml}
+      `;
+    },
+
+    /* ---------- 4. TAREAS Y ACTIVIDADES ---------- */
+    tasks() {
+      const f = State.taskFilters;
+      let list = Store.db.tasks.map(t => ({ ...t, _eff: SmartEngine.effectiveTaskStatus(t) }));
+      if (f.subject !== 'all') list = list.filter(t => t.subjectId === f.subject);
+      if (f.priority !== 'all') list = list.filter(t => t.priority === f.priority);
+      if (f.date === 'today') list = list.filter(t => t.dueDate && t.dueDate.slice(0,10) === todayISO());
+      else if (f.date === 'week') list = list.filter(t => { const d = daysUntil(t.dueDate); return d !== null && d >= 0 && d <= 7; });
+      else if (f.date === 'overdue') list = list.filter(t => t._eff === 'atrasada');
+      if (f.search) {
+        const q = f.search.toLowerCase();
+        list = list.filter(t => (t.title||'').toLowerCase().includes(q) || (t.description||'').toLowerCase().includes(q) || (t.type||'').toLowerCase().includes(q));
+      }
+      if (f.sort === 'due') list.sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'));
+      else if (f.sort === 'smart') list.sort((a, b) => SmartEngine.priorityScore(b) - SmartEngine.priorityScore(a));
+      else if (f.sort === 'weight') list.sort((a, b) => (Number(b.weight)||0) - (Number(a.weight)||0));
+
+      const statusBadge = (st) => {
+        const map = { pendiente:'badge-neutral', en_progreso:'badge-accent', entregada:'badge-success', atrasada:'badge-danger' };
+        const lbl = { pendiente:'Pendiente', en_progreso:'En progreso', entregada:'Entregada', atrasada:'Atrasada' };
+        return `<span class="badge ${map[st]||'badge-neutral'}">${lbl[st]||st}</span>`;
+      };
+
+      const listHtml = list.length ? `<div class="card" style="padding:0;"><div class="table-wrap"><table>
+        <thead><tr><th>Actividad</th><th>Materia</th><th>Entrega</th><th>Prioridad</th><th>Peso / Nota</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody>${list.map(t => {
+          const sub = Store.getSubject(t.subjectId);
+          const d = daysUntil(t.dueDate);
+          const urgent = t._eff === 'atrasada' || (t._eff !== 'entregada' && d !== null && d <= 2);
+          return `<tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <input type="checkbox" ${t._eff==='entregada'?'checked':''} onchange="Actions.toggleTaskDone('${t.id}')" style="accent-color:var(--accent);cursor:pointer;" />
+                <div>
+                  <div style="font-weight:600;${t._eff==='entregada'?'text-decoration:line-through;opacity:0.6;':''}">${esc(t.title)}</div>
+                  <div class="card-sub">${esc(t.type || 'Actividad')}${(t.attachments&&t.attachments.length)?` · ${t.attachments.length} adjunto(s)`:''}</div>
+                </div>
+              </div>
+            </td>
+            <td>${sub ? `<span style="display:inline-flex;align-items:center;gap:5px;"><span class="dot" style="background:${esc(sub.color)}"></span>${esc(sub.name)}</span>` : '<span class="card-sub">—</span>'}</td>
+            <td>${formatDate(t.dueDate, true)}${urgent ? ' <span class="badge badge-danger">Urgente</span>' : ''}</td>
+            <td><span class="badge ${t.priority==='alta'?'badge-danger':t.priority==='media'?'badge-warning':'badge-neutral'}">${esc(t.priority)}</span></td>
+            <td>${t.weight ? `${t.weight}%` : '—'} / ${isGraded(t.grade) ? `<strong>${t.grade}</strong>` : '<span class="card-sub">S/C</span>'}</td>
+            <td>${statusBadge(t._eff)}</td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-sm" onclick="Modals.openTask('${t.id}')">Editar</button>
+              <button class="btn btn-danger btn-sm" onclick="Actions.deleteTask('${t.id}')">Eliminar</button>
+            </td>
+          </tr>`;
+        }).join('')}</tbody></table></div></div>` : `<div class="empty-state"><h3>Sin actividades con estos filtros</h3><p>Registra tareas, ensayos, prácticas o entregas con prioridad, ponderación y adjuntos.</p><button class="btn btn-primary" onclick="Modals.openTask()">+ Nueva actividad</button></div>`;
+
+      const cols = [
+        { key: 'pendiente', label: 'Pendiente' },
+        { key: 'en_progreso', label: 'En progreso' },
+        { key: 'entregada', label: 'Entregada' },
+        { key: 'atrasada', label: 'Atrasada' }
+      ];
+      const kanbanHtml = `<div class="kanban-board">
+        ${cols.map(col => {
+          const items = list.filter(t => t._eff === col.key);
+          return `<div class="kanban-col" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="Actions.dropTaskKanban(event,'${col.key}');this.classList.remove('drag-over')">
+            <div class="kanban-col-head"><span>${col.label}</span><span class="badge badge-neutral">${items.length}</span></div>
+            ${items.map(t => {
+              const sub = Store.getSubject(t.subjectId);
+              return `<div class="kanban-card" draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${t.id}')">
+                <div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:6px;">
+                  <span class="badge ${t.priority==='alta'?'badge-danger':t.priority==='media'?'badge-warning':'badge-neutral'}">${esc(t.priority)}</span>
+                  ${t.weight ? `<span class="badge badge-accent">${t.weight}%</span>` : ''}
+                </div>
+                <div style="font-weight:700;margin-bottom:4px;">${esc(t.title)}</div>
+                <div class="card-sub" style="margin-bottom:8px;">${sub ? esc(sub.name) : 'Sin materia'} · ${formatDate(t.dueDate)}</div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm" style="flex:1;" onclick="Modals.openTask('${t.id}')">Abrir</button>
+                  ${col.key !== 'entregada' ? `<button class="btn btn-primary btn-sm" onclick="Actions.setTaskStatus('${t.id}','entregada')">✓</button>` : ''}
+                </div>
+              </div>`;
+            }).join('')}
+          </div>`;
+        }).join('')}
+      </div>`;
+
+      return `
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <div class="tabs">
+              <button class="tab-btn ${State.taskView==='list'?'active':''}" onclick="State.taskView='list';App.render();">Lista</button>
+              <button class="tab-btn ${State.taskView==='kanban'?'active':''}" onclick="State.taskView='kanban';App.render();">Kanban</button>
+            </div>
+            <input class="input" style="width:190px;" placeholder="Buscar actividad..." value="${esc(f.search)}" oninput="State.taskFilters.search=this.value;App.render();" />
+            <select class="input" style="width:155px;" onchange="State.taskFilters.subject=this.value;App.render();">
+              <option value="all">Todas las materias</option>
+              ${Store.db.subjects.map(s => `<option value="${s.id}" ${f.subject===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}
+            </select>
+            <select class="input" style="width:125px;" onchange="State.taskFilters.priority=this.value;App.render();">
+              <option value="all">Prioridad</option>
+              ${['alta','media','baja'].map(p => `<option value="${p}" ${f.priority===p?'selected':''}>${p}</option>`).join('')}
+            </select>
+            <select class="input" style="width:130px;" onchange="State.taskFilters.date=this.value;App.render();">
+              <option value="all" ${f.date==='all'?'selected':''}>Cualquier fecha</option>
+              <option value="today" ${f.date==='today'?'selected':''}>Hoy</option>
+              <option value="week" ${f.date==='week'?'selected':''}>Próximos 7 días</option>
+              <option value="overdue" ${f.date==='overdue'?'selected':''}>Atrasadas</option>
+            </select>
+            <select class="input" style="width:150px;" onchange="State.taskFilters.sort=this.value;App.render();">
+              <option value="due" ${f.sort==='due'?'selected':''}>Orden: Vencimiento</option>
+              <option value="smart" ${f.sort==='smart'?'selected':''}>Orden: Priorización IA</option>
+              <option value="weight" ${f.sort==='weight'?'selected':''}>Orden: Ponderación</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="Modals.openTask()">+ Nueva actividad</button>
+        </div>
+        ${State.taskView === 'list' ? listHtml : kanbanHtml}
+      `;
+    },
+
+    /* ---------- 5. PROYECTOS ACADÉMICOS ---------- */
+    _projectCard(p) {
+      const sub = Store.getSubject(p.subjectId);
+      const total = (p.subtasks || []).length;
+      const done = (p.subtasks || []).filter(st => st.done).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      return `<div class="card card-hover" style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+              ${sub ? `<span class="badge badge-accent"><span class="dot" style="background:${esc(sub.color)}"></span>${esc(sub.name)}</span>` : ''}
+              <span class="badge badge-neutral">Límite: ${formatDate(p.dueDate)}</span>
+            </div>
+            <h3 style="font-size:16.5px;font-weight:800;">${esc(p.name)}</h3>
+            ${p.objective ? `<p class="card-sub" style="margin-top:3px;"><strong>Objetivo:</strong> ${esc(p.objective)}</p>` : ''}
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-sm" onclick="Modals.openProject('${p.id}')">Editar</button>
+            <button class="btn btn-danger btn-sm" onclick="Actions.deleteProject('${p.id}')">Eliminar</button>
+          </div>
+        </div>
+
+        <div style="margin:14px 0;">
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px;">
+            <span>Avance automático (${done}/${total} tareas internas)</span>
+            <strong>${pct}%</strong>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${pct===100?'var(--success)':'var(--accent)'};"></div></div>
+        </div>
+
+        ${(p.stages && p.stages.length) ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+          ${p.stages.map(st => `<span class="badge badge-purple">${esc(st)}</span>`).join('')}
+        </div>` : ''}
+
+        <div style="margin-bottom:10px;">
+          ${(p.subtasks || []).map(st => `
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border-bottom:1px solid var(--border);gap:8px;">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;">
+                <input type="checkbox" ${st.done?'checked':''} onchange="Actions.toggleProjectSubtask('${p.id}','${st.id}')" style="accent-color:var(--accent);" />
+                <span style="${st.done?'text-decoration:line-through;opacity:0.6;':''}">${esc(st.title)}</span>
+                ${st.stage ? `<span class="badge badge-neutral">${esc(st.stage)}</span>` : ''}
+              </label>
+              <button class="btn btn-sm" style="padding:2px 7px;" onclick="Actions.deleteProjectSubtask('${p.id}','${st.id}')">✕</button>
+            </div>
+          `).join('')}
+        </div>
+
+        <form onsubmit="Actions.addProjectSubtask(event,'${p.id}')" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input name="title" class="input" style="flex:1;min-width:180px;" placeholder="Agregar tarea interna del proyecto..." required />
+          ${(p.stages && p.stages.length) ? `<select name="stage" class="input" style="width:150px;"><option value="">Etapa</option>${p.stages.map(st => `<option value="${esc(st)}">${esc(st)}</option>`).join('')}</select>` : ''}
+          <button class="btn btn-primary btn-sm" type="submit">+ Agregar</button>
+        </form>
+
+        ${p.notes ? `<div class="card-sub" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border);"><strong>Notas:</strong> ${esc(p.notes)}</div>` : ''}
+      </div>`;
+    },
+
+    projects() {
+      return `
+        <div class="toolbar">
+          <div>
+            <h2 style="font-size:17px;font-weight:700;">Proyectos académicos (${Store.db.projects.length})</h2>
+            <p class="card-sub">Divide entregas complejas en etapas y subtareas con cálculo automático de progreso.</p>
+          </div>
+          <button class="btn btn-primary" onclick="Modals.openProject()">+ Nuevo proyecto</button>
+        </div>
+        ${Store.db.projects.length ? Store.db.projects.map(p => this._projectCard(p)).join('') : `
+        <div class="empty-state">
+          <h3>Sin proyectos registrados</h3>
+          <p>Administra tesis, investigaciones, documentales o proyectos finales con etapas, tareas internas y seguimiento visual.</p>
+          <button class="btn btn-primary" onclick="Modals.openProject()">+ Crear primer proyecto</button>
+        </div>`}
+      `;
+    },
+
+    /* ---------- 6. CALIFICACIONES Y PROMEDIOS ---------- */
+    grades() {
+      const s = Store.db.settings;
+      const mode = s.gradeMode || 'weighted';
+      const scale = Number(s.gradeScale) || 10;
+      const overall = GradeEngine.computeOverallAverage(mode);
+      const subjects = Store.db.subjects.filter(sub => sub.status !== 'archivada');
+      if (!State.simSubjectId && subjects.length) State.simSubjectId = subjects[0].id;
+      const simRes = State.simSubjectId && State.simTarget !== ''
+        ? GradeEngine.simulateTarget(State.simSubjectId, Number(State.simTarget), State.simRemWeight)
+        : null;
+
+      const chartItems = subjects.map(sub => ({
+        label: sub.code || sub.name,
+        value: GradeEngine.computeSubjectStats(sub.id, mode).average ?? 0,
+        color: sub.color || '#2563eb'
+      })).filter((_, i) => GradeEngine.computeSubjectStats(subjects[i].id, mode).average !== null);
+
+      return `
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <div class="tabs">
+              <button class="tab-btn ${mode==='weighted'?'active':''}" onclick="Actions.setGradeMode('weighted')">B. Promedio ponderado (%)</button>
+              <button class="tab-btn ${mode==='simple'?'active':''}" onclick="Actions.setGradeMode('simple')">A. Promedio simple</button>
+            </div>
+            <span class="badge badge-accent">Escala 0 – ${scale}</span>
+          </div>
+          <div class="toolbar-group">
+            <button class="btn btn-sm" onclick="Modals.openTask()">+ Actividad evaluable</button>
+            <button class="btn btn-primary btn-sm" onclick="Modals.openExam()">+ Examen evaluable</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+          <div class="card">
+            <div class="kpi-label">Promedio general (${mode==='weighted'?'Ponderado':'Simple'})</div>
+            <div class="kpi-value">${overall !== null ? overall : '—'}</div>
+            <div class="kpi-meta">Meta configurada: ${s.targetGpa} / ${scale}</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Actividades calificadas</div>
+            <div class="kpi-value">${Store.db.tasks.filter(t => isGraded(t.grade)).length + Store.db.exams.filter(e => isGraded(e.grade)).length}</div>
+            <div class="kpi-meta">Un 0 sí promedia; "Sin calificar" se excluye</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Materias evaluadas</div>
+            <div class="kpi-value">${chartItems.length} / ${subjects.length}</div>
+            <div class="kpi-meta">Validación automática ≤ 100% por materia</div>
+          </div>
+        </div>
+
+        <div class="grid-main-side" style="margin-bottom:18px;">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Comparativa de promedios por materia</div></div>
+            ${Charts.barChart(chartItems, scale, 'Registra al menos una calificación para generar la gráfica.')}
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Simulador y meta de calificación</div>
+                <div class="card-sub">Calcula cuánto necesitas en evaluaciones restantes</div>
+              </div>
+            </div>
+            ${subjects.length ? `
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div>
+                  <label class="field-label">Materia</label>
+                  <select class="input" onchange="State.simSubjectId=this.value;App.render();">
+                    ${subjects.map(sub => `<option value="${sub.id}" ${State.simSubjectId===sub.id?'selected':''}>${esc(sub.name)}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="form-grid">
+                  <div>
+                    <label class="field-label">Calificación objetivo (0–${scale})</label>
+                    <input type="number" step="0.1" min="0" max="${scale}" class="input" value="${esc(State.simTarget)}" placeholder="Ej. ${s.targetGpa}" oninput="State.simTarget=this.value;App.render();" />
+                  </div>
+                  <div>
+                    <label class="field-label">% restante (opcional)</label>
+                    <input type="number" step="1" min="1" max="100" class="input" value="${esc(State.simRemWeight)}" placeholder="Auto: ${round2(100 - GradeEngine.computeSubjectStats(State.simSubjectId,'weighted').evaluatedWeight)}%" oninput="State.simRemWeight=this.value;App.render();" />
+                  </div>
+                </div>
+                ${simRes ? `<div class="alert-strip ${simRes.status==='impossible'?'alert-danger':simRes.status==='secured'?'alert-info':'alert-warning'}" style="margin-top:4px;">
+                  <div><strong>Resultado:</strong> ${esc(simRes.msg)}</div>
+                </div>` : '<div class="card-sub">Ingresa tu calificación objetivo para calcular la nota exacta requerida.</div>'}
+              </div>` : '<div class="card-sub">Crea una materia para usar el simulador.</div>'}
+          </div>
+        </div>
+
+        ${subjects.length ? subjects.map(sub => {
+          const st = GradeEngine.computeSubjectStats(sub.id, mode);
+          return `<div class="card" style="margin-bottom:14px;">
+            <div class="card-header">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span class="dot" style="background:${esc(sub.color)};width:10px;height:10px;"></span>
+                <strong>${esc(sub.name)}</strong>
+                <span class="badge badge-neutral">Ponderación asignada: ${st.totalAssignedWeight}% / 100%</span>
+                <span class="badge badge-accent">Evaluado: ${st.evaluatedWeight}%</span>
+              </div>
+              <div style="font-size:18px;font-weight:800;">${st.average !== null ? `${st.average} / ${scale}` : 'Sin calificar'}</div>
+            </div>
+            ${st.items.length ? `<div class="table-wrap"><table>
+              <thead><tr><th>Evaluación</th><th>Tipo</th><th>Ponderación (%)</th><th>Calificación (vacío = sin calificar)</th><th>Aporte</th></tr></thead>
+              <tbody>${st.items.map(it => `<tr>
+                <td><strong>${esc(it.title)}</strong></td>
+                <td>${it.kind==='exam'?'Examen':'Tarea'}</td>
+                <td style="width:130px;"><input type="number" min="0" max="100" step="0.5" class="input" style="padding:5px 8px;" value="${it.weight}" onchange="Actions.updateItemWeight('${it.kind}','${it.id}',this.value)" /></td>
+                <td style="width:150px;"><input type="number" min="0" max="${scale}" step="0.1" class="input" style="padding:5px 8px;" value="${isGraded(it.grade)?it.grade:''}" placeholder="Sin calificar" onchange="Actions.updateItemGrade('${it.kind}','${it.id}',this.value)" /></td>
+                <td>${isGraded(it.grade) && it.weight > 0 ? `${round2(it.grade * it.weight / 100)} pts` : (isGraded(it.grade) ? 'Solo simple' : '—')}</td>
+              </tr>`).join('')}</tbody>
+            </table></div>` : '<div class="card-sub">Sin actividades ni exámenes registrados en esta materia.</div>'}
+          </div>`;
+        }).join('') : `<div class="empty-state"><h3>Sin materias para calcular promedios</h3><p>Registra primero tus materias y actividades para activar el cálculo automático y el simulador.</p><button class="btn btn-primary" onclick="Modals.openSubject()">+ Crear materia</button></div>`}
+      `;
+    },
+
+    /* ---------- 7. EXÁMENES Y EVALUACIONES ---------- */
+    exams() {
+      const sorted = [...Store.db.exams].sort((a,b) => (a.date || '9999').localeCompare(b.date || '9999'));
+      return `
+        <div class="toolbar">
+          <div>
+            <h2 style="font-size:17px;font-weight:700;">Exámenes y evaluaciones (${sorted.length})</h2>
+            <p class="card-sub">Cuenta regresiva en tiempo real, temarios, preparación y generador automático de plan de estudio.</p>
+          </div>
+          <button class="btn btn-primary" onclick="Modals.openExam()">+ Nuevo examen</button>
+        </div>
+
+        ${sorted.length ? `<div class="grid-2">
+          ${sorted.map(e => {
+            const sub = Store.getSubject(e.subjectId);
+            const target = parseDate(e.date);
+            const diffMs = target ? target - new Date() : null;
+            let countdown = 'Sin fecha';
+            let badgeCls = 'badge-neutral';
+            if (diffMs !== null) {
+              if (diffMs < 0) { countdown = 'Realizado / Pasado'; badgeCls = 'badge-neutral'; }
+              else {
+                const days = Math.floor(diffMs / 86400000);
+                const hrs = Math.floor((diffMs % 86400000) / 3600000);
+                const mins = Math.floor((diffMs % 3600000) / 60000);
+                countdown = `Faltan ${days}d ${hrs}h ${mins}m`;
+                badgeCls = days <= 3 ? 'badge-danger' : days <= 7 ? 'badge-warning' : 'badge-accent';
+              }
+            }
+            const prep = Number(e.prepLevel) || 0;
+            return `<div class="card card-hover">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">
+                <div>
+                  ${sub ? `<span class="badge badge-neutral" style="margin-bottom:4px;"><span class="dot" style="background:${esc(sub.color)}"></span>${esc(sub.name)}</span>` : ''}
+                  <h3 style="font-size:16px;font-weight:800;">${esc(e.name)}</h3>
+                  <div class="card-sub">${formatDate(e.date, true)}${e.weight ? ` · Vale ${e.weight}%` : ''}</div>
+                </div>
+                <span class="badge ${badgeCls}" data-countdown="${esc(e.date || '')}">${countdown}</span>
+              </div>
+
+              <div style="margin:10px 0;">
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+                  <span>Nivel de preparación personal</span><strong>${prep}%</strong>
+                </div>
+                <input type="range" min="0" max="100" value="${prep}" style="width:100%;accent-color:var(--accent);" onchange="Actions.updateExamPrep('${e.id}',this.value)" />
+              </div>
+
+              ${(e.topics && e.topics.length) ? `<div style="margin:10px 0;">
+                <div class="field-label">Temas evaluados</div>
+                ${e.topics.map(tp => `<label style="display:flex;align-items:center;gap:7px;font-size:13px;margin-bottom:4px;cursor:pointer;">
+                  <input type="checkbox" ${tp.done?'checked':''} onchange="Actions.toggleExamTopic('${e.id}','${tp.id}')" style="accent-color:var(--accent);" />
+                  <span style="${tp.done?'text-decoration:line-through;opacity:0.6;':''}">${esc(tp.text)}</span>
+                </label>`).join('')}
+              </div>` : ''}
+
+              ${e.guides ? `<div class="card-sub" style="margin-bottom:6px;"><strong>Guías:</strong> ${esc(e.guides)}</div>` : ''}
+              ${e.resources ? `<div class="card-sub" style="margin-bottom:8px;"><strong>Recursos:</strong> ${esc(e.resources)}</div>` : ''}
+
+              <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border);gap:8px;flex-wrap:wrap;">
+                <div>${isGraded(e.grade) ? `<span class="badge badge-success">Resultado: ${e.grade}</span>` : '<span class="badge badge-neutral">Sin resultado aún</span>'}</div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm" onclick="Modals.openStudyPlan('${e.id}')">Plan de estudio</button>
+                  <button class="btn btn-sm" onclick="Modals.openExam('${e.id}')">Editar</button>
+                  <button class="btn btn-danger btn-sm" onclick="Actions.deleteExam('${e.id}')">Eliminar</button>
+                </div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>` : `<div class="empty-state"><h3>Sin exámenes programados</h3><p>Registra parciales, finales o evaluaciones para activar la cuenta regresiva y generar planes de estudio por tema.</p><button class="btn btn-primary" onclick="Modals.openExam()">+ Registrar examen</button></div>`}
+      `;
+    },
+
+    /* ---------- 8. APUNTES Y BIBLIOTECA DIGITAL ---------- */
+    notes() {
+      const f = State.noteFilters;
+      let list = [...Store.db.notes].sort((a,b) => (b.favorite - a.favorite) || (b.updatedAt||'').localeCompare(a.updatedAt||''));
+      if (f.subject !== 'all') list = list.filter(n => n.subjectId === f.subject);
+      if (f.folder !== 'all') list = list.filter(n => (n.folder || 'General') === f.folder);
+      if (f.favOnly) list = list.filter(n => n.favorite);
+      if (f.search) {
+        const q = f.search.toLowerCase();
+        list = list.filter(n => (n.title||'').toLowerCase().includes(q) || (n.content||'').toLowerCase().includes(q) || (n.tags||[]).join(' ').toLowerCase().includes(q) || (n.references||[]).join(' ').toLowerCase().includes(q));
+      }
+      if (State.selectedNoteId && !Store.db.notes.some(n => n.id === State.selectedNoteId)) State.selectedNoteId = null;
+      if (!State.selectedNoteId && list.length) State.selectedNoteId = list[0].id;
+      const active = Store.db.notes.find(n => n.id === State.selectedNoteId) || null;
+
+      return `
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <input class="input" style="width:200px;" placeholder="Buscar apuntes, etiquetas..." value="${esc(f.search)}" oninput="State.noteFilters.search=this.value;App.render();" />
+            <select class="input" style="width:150px;" onchange="State.noteFilters.folder=this.value;App.render();">
+              <option value="all">Todas las carpetas</option>
+              ${Store.db.folders.map(fl => `<option value="${esc(fl)}" ${f.folder===fl?'selected':''}>${esc(fl)}</option>`).join('')}
+            </select>
+            <select class="input" style="width:150px;" onchange="State.noteFilters.subject=this.value;App.render();">
+              <option value="all">Todas las materias</option>
+              ${Store.db.subjects.map(s => `<option value="${s.id}" ${f.subject===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}
+            </select>
+            <button class="btn btn-sm ${f.favOnly?'btn-primary':''}" onclick="State.noteFilters.favOnly=!State.noteFilters.favOnly;App.render();">★ Favoritos</button>
+          </div>
+          <div class="toolbar-group">
+            <button class="btn btn-sm" onclick="Actions.createFolder()">+ Carpeta</button>
+            <button class="btn btn-primary btn-sm" onclick="Actions.createNote()">+ Nuevo apunte</button>
+          </div>
+        </div>
+
+        <div class="notes-layout">
+          <div class="card" style="padding:12px;max-height:660px;overflow-y:auto;">
+            <div class="card-sub" style="margin-bottom:8px;font-weight:700;">${list.length} apunte(s)</div>
+            ${list.length ? list.map(n => {
+              const sub = Store.getSubject(n.subjectId);
+              return `<div class="list-item" style="cursor:pointer;flex-direction:column;align-items:stretch;gap:4px;${active&&active.id===n.id?'border-color:var(--accent);background:var(--accent-soft);':''}" onclick="State.selectedNoteId='${n.id}';App.render();">
+                <div style="display:flex;justify-content:space-between;gap:6px;">
+                  <strong style="font-size:13.5px;">${esc(n.title || 'Sin título')}</strong>
+                  <span>${n.favorite ? '★' : ''}</span>
+                </div>
+                <div class="card-sub">${esc(n.folder || 'General')}${sub ? ' · ' + esc(sub.name) : ''}</div>
+                ${(n.tags && n.tags.length) ? `<div style="display:flex;flex-wrap:wrap;gap:4px;">${n.tags.slice(0,3).map(tg => `<span class="badge badge-neutral">#${esc(tg)}</span>`).join('')}</div>` : ''}
+              </div>`;
+            }).join('') : '<div class="card-sub">No hay apuntes en esta vista.</div>'}
+          </div>
+
+          <div class="card">
+            ${active ? `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+                <input id="noteTitleInput" class="input" style="font-size:17px;font-weight:800;flex:1;min-width:220px;" value="${esc(active.title)}" placeholder="Título del apunte" onchange="Actions.updateNoteField('${active.id}','title',this.value)" />
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm ${active.favorite?'btn-primary':''}" onclick="Actions.toggleNoteFavorite('${active.id}')">${active.favorite?'★ Favorito':'☆ Favorito'}</button>
+                  <button class="btn btn-danger btn-sm" onclick="Actions.deleteNote('${active.id}')">Eliminar</button>
+                </div>
+              </div>
+
+              <div class="form-grid" style="margin-bottom:12px;">
+                <div>
+                  <label class="field-label">Materia</label>
+                  <select class="input" onchange="Actions.updateNoteField('${active.id}','subjectId',this.value)">
+                    <option value="">Sin materia</option>
+                    ${Store.db.subjects.map(s => `<option value="${s.id}" ${active.subjectId===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">Carpeta</label>
+                  <select class="input" onchange="Actions.updateNoteField('${active.id}','folder',this.value)">
+                    ${Store.db.folders.map(fl => `<option value="${esc(fl)}" ${(active.folder||'General')===fl?'selected':''}>${esc(fl)}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="form-full">
+                  <label class="field-label">Etiquetas (separadas por coma)</label>
+                  <input class="input" value="${esc((active.tags||[]).join(', '))}" placeholder="ej. examen, lectura, capítulo 3" onchange="Actions.updateNoteTags('${active.id}',this.value)" />
+                </div>
+              </div>
+
+              <div class="editor-toolbar">
+                <button class="btn btn-sm" type="button" onclick="document.execCommand('bold')"><b>B</b></button>
+                <button class="btn btn-sm" type="button" onclick="document.execCommand('italic')"><i>I</i></button>
+                <button class="btn btn-sm" type="button" onclick="document.execCommand('underline')"><u>U</u></button>
+                <button class="btn btn-sm" type="button" onclick="document.execCommand('formatBlock',false,'H2')">H2</button>
+                <button class="btn btn-sm" type="button" onclick="document.execCommand('insertUnorderedList')">• Lista</button>
+                <button class="btn btn-sm" type="button" onclick="document.execCommand('formatBlock',false,'BLOCKQUOTE')">Cita</button>
+                <button class="btn btn-primary btn-sm" style="margin-left:auto;" onclick="Actions.saveNoteEditor('${active.id}')">Guardar contenido</button>
+              </div>
+              <div id="noteEditorArea" class="note-editor-area" contenteditable="true" onblur="Actions.saveNoteEditor('${active.id}')">${active.content || ''}</div>
+
+              <div class="grid-2" style="margin-top:16px;">
+                <div>
+                  <label class="field-label">Referencias bibliográficas</label>
+                  ${(active.references||[]).map((r, idx) => `<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:6px 0;border-bottom:1px solid var(--border);"><span>${esc(r)}</span><button class="btn btn-sm" style="padding:1px 6px;" onclick="Actions.removeNoteRef('${active.id}',${idx})">✕</button></div>`).join('')}
+                  <form onsubmit="Actions.addNoteRef(event,'${active.id}')" style="display:flex;gap:6px;margin-top:8px;">
+                    <input name="ref" class="input" placeholder="Autor (Año). Título..." required />
+                    <button class="btn btn-sm" type="submit">+</button>
+                  </form>
+                </div>
+                <div>
+                  <label class="field-label">Documentos y PDFs adjuntos (máx. 400 KB local o enlace)</label>
+                  ${(active.attachments||[]).map((a, idx) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;padding:6px 0;border-bottom:1px solid var(--border);">
+                    ${a.dataUrl ? `<a href="${a.dataUrl}" download="${esc(a.name)}" style="color:var(--accent);">${esc(a.name)}</a>` : `<a href="${esc(a.url)}" target="_blank" rel="noopener" style="color:var(--accent);">${esc(a.name)}</a>`}
+                    <button class="btn btn-sm" style="padding:1px 6px;" onclick="Actions.removeNoteAttachment('${active.id}',${idx})">✕</button>
+                  </div>`).join('')}
+                  <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+                    <label class="btn btn-sm" style="cursor:pointer;">Subir archivo<input type="file" accept=".pdf,.doc,.docx,.txt,.png,.jpg" style="display:none;" onchange="Actions.attachNoteFile('${active.id}',this)" /></label>
+                    <button class="btn btn-sm" onclick="Actions.attachNoteLink('${active.id}')">+ Enlace externo</button>
+                  </div>
+                </div>
+              </div>
+            ` : `<div class="empty-state"><h3>Selecciona o crea un apunte</h3><p>Organiza tus notas por materia y carpeta, agrega etiquetas, bibliografía y archivos PDF.</p><button class="btn btn-primary" onclick="Actions.createNote()">+ Crear primer apunte</button></div>`}
+          </div>
+        </div>
+      `;
+    },
+
+    /* ---------- 9. HORARIOS ---------- */
+    schedule() {
+      const days = [[1,'Lunes'],[2,'Martes'],[3,'Miércoles'],[4,'Jueves'],[5,'Viernes'],[6,'Sábado']];
+      return `
+        <div class="toolbar">
+          <div>
+            <h2 style="font-size:17px;font-weight:700;">Horario semanal de clases</h2>
+            <p class="card-sub">Tus bloques de clase se reflejan automáticamente en el Calendario académico.</p>
+          </div>
+          <button class="btn btn-primary" onclick="Modals.openScheduleBlock()">+ Agregar bloque de clase</button>
+        </div>
+        <div class="schedule-grid">
+          ${days.map(([num, label]) => {
+            const blocks = Store.db.schedule.filter(b => Number(b.day) === num).sort((a,b) => a.startTime.localeCompare(b.startTime));
+            return `<div class="schedule-col">
+              <div style="font-weight:800;font-size:13.5px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+                <span>${label}</span>
+                <button class="btn btn-sm" style="padding:2px 7px;" onclick="Modals.openScheduleBlock(null,${num})">+</button>
+              </div>
+              ${blocks.length ? blocks.map(b => {
+                const sub = Store.getSubject(b.subjectId);
+                return `<div class="schedule-block" style="border-left-color:${esc(sub ? sub.color : '#2563eb')};">
+                  <div style="font-size:11.5px;font-weight:700;color:var(--accent);">${esc(b.startTime)} – ${esc(b.endTime)}</div>
+                  <div style="font-weight:700;margin:2px 0;">${esc(sub ? sub.name : 'Materia eliminada')}</div>
+                  ${b.room ? `<div class="card-sub">Aula / Enlace: ${esc(b.room)}</div>` : ''}
+                  <div style="display:flex;gap:5px;margin-top:8px;">
+                    <button class="btn btn-sm" style="padding:2px 7px;" onclick="Modals.openScheduleBlock('${b.id}')">Editar</button>
+                    <button class="btn btn-danger btn-sm" style="padding:2px 7px;" onclick="Actions.deleteScheduleBlock('${b.id}')">✕</button>
+                  </div>
+                </div>`;
+              }).join('') : '<div class="card-sub" style="font-size:12px;">Libre</div>'}
+            </div>`;
+          }).join('')}
+        </div>
+      `;
+    },
+
+    /* ---------- 10. ESTADÍSTICAS Y PROGRESO ---------- */
+    analytics() {
+      const s = Store.db.settings;
+      const scale = Number(s.gradeScale) || 10;
+      const overall = GradeEngine.computeOverallAverage();
+      const tasks = Store.db.tasks;
+      const done = tasks.filter(t => SmartEngine.effectiveTaskStatus(t) === 'entregada').length;
+      const overdue = tasks.filter(t => SmartEngine.effectiveTaskStatus(t) === 'atrasada').length;
+      const pending = tasks.length - done - overdue;
+
+      const totalMinutes = Store.db.studyLogs.reduce((a, l) => a + (Number(l.minutes) || 0), 0);
+      const totalHours = round2(totalMinutes / 60);
+
+      // Grade evolution over time
+      const gradedTimeline = [
+        ...Store.db.tasks.filter(t => isGraded(t.grade)).map(t => ({ date: (t.dueDate || t.assignedDate || todayISO()).slice(0,10), value: Number(t.grade), label: t.title })),
+        ...Store.db.exams.filter(e => isGraded(e.grade)).map(e => ({ date: (e.date || todayISO()).slice(0,10), value: Number(e.grade), label: e.name }))
+      ].sort((a,b) => a.date.localeCompare(b.date)).map(p => ({ ...p, shortDate: p.date.slice(5) }));
+
+      // Study hours by subject
+      const studyBySubject = Store.db.subjects.map(sub => {
+        const mins = Store.db.studyLogs.filter(l => l.subjectId === sub.id).reduce((a, l) => a + Number(l.minutes), 0);
+        return { label: sub.code || sub.name, value: round2(mins / 60), color: sub.color || '#2563eb' };
+      }).filter(x => x.value > 0);
+
+      const recs = SmartEngine.getWeeklyRecommendations();
+      const mm = String(Math.floor(State.timerSeconds / 60)).padStart(2,'0');
+      const ss = String(State.timerSeconds % 60).padStart(2,'0');
+
+      return `
+        <div class="kpi-grid">
+          <div class="card"><div class="kpi-label">Promedio general</div><div class="kpi-value">${overall !== null ? overall : '—'}</div><div class="kpi-meta">Meta: ${s.targetGpa} / ${scale}</div></div>
+          <div class="card"><div class="kpi-label">Tareas completadas</div><div class="kpi-value">${done}</div><div class="kpi-meta">de ${tasks.length} totales</div></div>
+          <div class="card"><div class="kpi-label">Tareas atrasadas</div><div class="kpi-value" style="color:${overdue?'var(--danger)':'inherit'};">${overdue}</div><div class="kpi-meta">${pending} en curso o pendientes</div></div>
+          <div class="card"><div class="kpi-label">Horas de estudio</div><div class="kpi-value">${totalHours} h</div><div class="kpi-meta">${Store.db.studyLogs.length} sesiones registradas</div></div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:18px;">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Evolución de calificaciones</div></div>
+            ${Charts.lineChart(gradedTimeline, scale)}
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Estado de actividades</div></div>
+            ${Charts.donutChart([
+              { label: 'Completadas', value: done, color: '#059669' },
+              { label: 'Pendientes / En progreso', value: pending, color: '#2563eb' },
+              { label: 'Atrasadas', value: overdue, color: '#dc2626' }
+            ], tasks.length ? `${Math.round((done/tasks.length)*100)}%` : '0%')}
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:18px;">
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Cronómetro y registro de estudio</div><div class="card-sub">Mide tus horas reales de estudio por materia</div></div>
+              <strong id="studyTimerDisplay" style="font-size:22px;font-variant-numeric:tabular-nums;">${mm}:${ss}</strong>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+              <select class="input" style="flex:1;min-width:150px;" onchange="State.timerSubjectId=this.value">
+                <option value="">Materia (opcional)</option>
+                ${Store.db.subjects.map(sub => `<option value="${sub.id}" ${State.timerSubjectId===sub.id?'selected':''}>${esc(sub.name)}</option>`).join('')}
+              </select>
+              <button class="btn btn-primary btn-sm" onclick="Actions.toggleTimer()">${State.timerRunning ? 'Pausar' : 'Iniciar'}</button>
+              <button class="btn btn-sm" onclick="Actions.saveTimerSession()">Guardar sesión</button>
+            </div>
+            <form onsubmit="Actions.addManualStudyLog(event)" style="display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border);">
+              <input name="minutes" type="number" min="1" max="600" class="input" style="width:120px;" placeholder="Minutos" required />
+              <input name="topic" class="input" style="flex:1;min-width:140px;" placeholder="Tema estudiado..." />
+              <button class="btn btn-sm" type="submit">+ Registrar manual</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">Horas de estudio por materia</div></div>
+            ${Charts.barChart(studyBySubject, Math.max(5, ...studyBySubject.map(x => Math.ceil(x.value))), 'Registra sesiones de estudio para visualizar tendencias.')}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Recomendaciones de organización semanal</div><span class="badge badge-accent">Basado en tus datos</span></div>
+          ${recs.length ? recs.map(r => `<div class="alert-strip alert-info">${esc(r)}</div>`).join('') : '<div class="card-sub">Registra materias, entregas o exámenes para recibir recomendaciones personalizadas.</div>'}
+        </div>
+      `;
+    },
+
+    /* ---------- 11. CONFIGURACIÓN ---------- */
+    settings() {
+      const s = Store.db.settings;
+      return `
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Perfil y periodo académico</div></div>
+            <form onsubmit="Actions.saveSettings(event)" class="form-grid">
+              <div><label class="field-label">Tu nombre (para el saludo)</label><input name="userName" class="input" value="${esc(s.userName)}" placeholder="Ej. Diego" /></div>
+              <div><label class="field-label">Institución</label><input name="institution" class="input" value="${esc(s.institution)}" placeholder="Universidad / Facultad" /></div>
+              <div class="form-full"><label class="field-label">Nombre del periodo</label><input name="termName" class="input" value="${esc(s.termName)}" placeholder="Ej. Cuatrimestre Otoño 2026" /></div>
+              <div><label class="field-label">Inicio del periodo</label><input name="termStart" type="date" class="input" value="${esc(s.termStart)}" /></div>
+              <div><label class="field-label">Fin del periodo</label><input name="termEnd" type="date" class="input" value="${esc(s.termEnd)}" /></div>
+              <div>
+                <label class="field-label">Escala de calificación</label>
+                <select name="gradeScale" class="input">
+                  <option value="10" ${Number(s.gradeScale)===10?'selected':''}>0 a 10</option>
+                  <option value="100" ${Number(s.gradeScale)===100?'selected':''}>0 a 100</option>
+                </select>
+              </div>
+              <div><label class="field-label">Promedio objetivo</label><input name="targetGpa" type="number" step="0.1" class="input" value="${esc(s.targetGpa)}" /></div>
+              <div class="form-full" style="display:flex;justify-content:flex-end;">
+                <button class="btn btn-primary" type="submit">Guardar configuración</button>
+              </div>
+            </form>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:18px;">
+            <div class="card">
+              <div class="card-header"><div class="card-title">Copias de seguridad y exportación</div></div>
+              <p class="card-sub" style="margin-bottom:12px;">Tus datos se almacenan localmente en tu navegador. Descarga respaldos periódicos en JSON para migrar o proteger tu información.</p>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button class="btn btn-primary btn-sm" onclick="Actions.exportJSON()">Exportar respaldo (.json)</button>
+                <label class="btn btn-sm" style="cursor:pointer;">Importar respaldo (.json)<input type="file" accept=".json" style="display:none;" onchange="Actions.importJSON(this)" /></label>
+                <button class="btn btn-sm" onclick="Actions.exportTasksCSV()">Exportar tareas (.csv)</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><div class="card-title">Entorno de pruebas y mantenimiento</div></div>
+              <p class="card-sub" style="margin-bottom:12px;">ACADEMIC OS nunca presenta datos ficticios como reales. Si deseas probar todos los módulos y gráficas, puedes cargar un conjunto claramente marcado como demostración y borrarlo después.</p>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button class="btn btn-sm" onclick="Actions.loadDemoData()">Cargar datos de prueba</button>
+                <button class="btn btn-danger btn-sm" onclick="Actions.resetAll()">Restablecer base de datos</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><div class="card-title">Preparación PWA y nube</div></div>
+              <p class="card-sub">Esta versión opera 100% offline con <code>localStorage</code>. Para instalarla como PWA nativa en iOS/Android/Desktop y sincronizar en múltiples dispositivos, se requiere alojar el archivo junto a <code>manifest.json</code> y <code>sw.js</code> bajo HTTPS, y conectar un backend real (ej. Supabase o Firebase).</p>
+            </div>
+          </div>
+        </div>
+      `;
+    },
+
+    /* ---------- RESULTADOS DE BÚSQUEDA GLOBAL ---------- */
+    searchResults(q) {
+      const ql = q.toLowerCase();
+      const subjects = Store.db.subjects.filter(s => (s.name+s.code+s.teacher).toLowerCase().includes(ql));
+      const tasks = Store.db.tasks.filter(t => (t.title+t.description).toLowerCase().includes(ql));
+      const projects = Store.db.projects.filter(p => (p.name+p.objective).toLowerCase().includes(ql));
+      const exams = Store.db.exams.filter(e => e.name.toLowerCase().includes(ql));
+      const notes = Store.db.notes.filter(n => (n.title+n.content+(n.tags||[]).join(' ')).toLowerCase().includes(ql));
+      return `
+        <div class="toolbar">
+          <h2 style="font-size:18px;font-weight:800;">Resultados para "${esc(q)}"</h2>
+          <button class="btn btn-sm" onclick="document.getElementById('globalSearchInput').value='';App.handleGlobalSearch('');">Limpiar búsqueda</button>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-title" style="margin-bottom:10px;">Materias (${subjects.length})</div>
+            ${subjects.map(s => `<div class="list-item"><strong>${esc(s.name)}</strong><button class="btn btn-sm" onclick="State.globalSearch='';State.subjectDetailId='${s.id}';App.navigate('subjects');">Abrir</button></div>`).join('') || '<div class="card-sub">Sin coincidencias</div>'}
+          </div>
+          <div class="card"><div class="card-title" style="margin-bottom:10px;">Tareas (${tasks.length})</div>
+            ${tasks.map(t => `<div class="list-item"><strong>${esc(t.title)}</strong><button class="btn btn-sm" onclick="Modals.openTask('${t.id}')">Editar</button></div>`).join('') || '<div class="card-sub">Sin coincidencias</div>'}
+          </div>
+          <div class="card"><div class="card-title" style="margin-bottom:10px;">Proyectos y Exámenes (${projects.length + exams.length})</div>
+            ${projects.map(p => `<div class="list-item"><strong>[Proyecto] ${esc(p.name)}</strong><button class="btn btn-sm" onclick="Modals.openProject('${p.id}')">Ver</button></div>`).join('')}
+            ${exams.map(e => `<div class="list-item"><strong>[Examen] ${esc(e.name)}</strong><button class="btn btn-sm" onclick="Modals.openExam('${e.id}')">Ver</button></div>`).join('')}
+            ${(!projects.length && !exams.length) ? '<div class="card-sub">Sin coincidencias</div>' : ''}
+          </div>
+          <div class="card"><div class="card-title" style="margin-bottom:10px;">Apuntes (${notes.length})</div>
+            ${notes.map(n => `<div class="list-item"><strong>${esc(n.title)}</strong><button class="btn btn-sm" onclick="State.globalSearch='';State.selectedNoteId='${n.id}';App.navigate('notes');">Abrir</button></div>`).join('') || '<div class="card-sub">Sin coincidencias</div>'}
+          </div>
+        </div>
+      `;
+    }
+  };
+
+  /* =========================================================
+     7. MODALES CRUD CON VALIDACIÓN
+     ========================================================= */
+  const Modals = {
+    open(title, bodyHtml, footerHtml = '') {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      document.getElementById('modalFooter').innerHTML = footerHtml;
+      document.getElementById('modalBackdrop').classList.add('open');
+    },
+    close() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    },
+    showError(msg) {
+      let box = document.getElementById('modalErrorBox');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'modalErrorBox';
+        box.className = 'form-error';
+        document.getElementById('modalBody').prepend(box);
+      }
+      box.textContent = msg;
+    },
+    openQuickAdd() {
+      this.open('Crear nuevo registro', `
+        <div class="grid-2">
+          <button class="btn" style="padding:14px;" onclick="Modals.openSubject()">Nueva materia</button>
+          <button class="btn" style="padding:14px;" onclick="Modals.openTask()">Nueva tarea / actividad</button>
+          <button class="btn" style="padding:14px;" onclick="Modals.openProject()">Nuevo proyecto</button>
+          <button class="btn" style="padding:14px;" onclick="Modals.openExam()">Nuevo examen</button>
+          <button class="btn" style="padding:14px;" onclick="Modals.openEvent()">Nuevo evento calendario</button>
+          <button class="btn" style="padding:14px;" onclick="Modals.close();Actions.createNote();">Nuevo apunte</button>
+        </div>
+      `, `<button class="btn" onclick="Modals.close()">Cerrar</button>`);
+    },
+    openSubject(id = null) {
+      const s = id ? Store.getSubject(id) : { name:'', code:'', teacher:'', description:'', startDate:'', endDate:'', color:'#2563eb', objectives:[], bibliography:[], status:'activa' };
+      this.open(id ? 'Editar materia' : 'Nueva materia', `
+        <form id="subjectForm" class="form-grid" onsubmit="Actions.saveSubject(event,'${id||''}')">
+          <div><label class="field-label">Nombre *</label><input name="name" class="input" required value="${esc(s.name)}" placeholder="Ej. Psicología del Aprendizaje" /></div>
+          <div><label class="field-label">Código / Identificador</label><input name="code" class="input" value="${esc(s.code)}" placeholder="Ej. PSI-401" /></div>
+          <div><label class="field-label">Profesor</label><input name="teacher" class="input" value="${esc(s.teacher)}" /></div>
+          <div><label class="field-label">Estado</label>
+            <select name="status" class="input">
+              ${['activa','finalizada','archivada'].map(st => `<option value="${st}" ${s.status===st?'selected':''}>${st}</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="field-label">Fecha inicio</label><input name="startDate" type="date" class="input" value="${esc(s.startDate)}" /></div>
+          <div><label class="field-label">Fecha fin</label><input name="endDate" type="date" class="input" value="${esc(s.endDate)}" /></div>
+          <div class="form-full"><label class="field-label">Color identificador</label><input name="color" type="color" value="${esc(s.color||'#2563eb')}" style="width:64px;height:36px;border:1px solid var(--border);border-radius:6px;cursor:pointer;" /></div>
+          <div class="form-full"><label class="field-label">Descripción</label><textarea name="description">${esc(s.description)}</textarea></div>
+          <div class="form-full"><label class="field-label">Objetivos de aprendizaje (uno por línea)</label><textarea name="objectives">${esc((s.objectives||[]).join('\n'))}</textarea></div>
+          <div class="form-full"><label class="field-label">Bibliografía (una referencia por línea)</label><textarea name="bibliography">${esc((s.bibliography||[]).join('\n'))}</textarea></div>
+        </form>
+      `, `<button class="btn" onclick="Modals.close()">Cancelar</button><button class="btn btn-primary" onclick="document.getElementById('subjectForm').requestSubmit()">Guardar materia</button>`);
+    },
+    openTask(id = null, defaultSubjectId = '') {
+      const t = id ? Store.db.tasks.find(x => x.id === id) : { title:'', description:'', subjectId:defaultSubjectId, type:'Tarea', assignedDate:todayISO(), dueDate:'', priority:'media', weight:'', grade:'', status:'pendiente', notes:'', attachments:[] };
+      const scale = Number(Store.db.settings.gradeScale) || 10;
+      this.open(id ? 'Editar actividad' : 'Nueva tarea o actividad', `
+        <form id="taskForm" class="form-grid" onsubmit="Actions.saveTask(event,'${id||''}')">
+          <div class="form-full"><label class="field-label">Nombre de la actividad *</label><input name="title" class="input" required value="${esc(t.title)}" placeholder="Ej. Ensayo crítico Unidad 2" /></div>
+          <div><label class="field-label">Materia</label>
+            <select name="subjectId" class="input">
+              <option value="">Sin materia</option>
+              ${Store.db.subjects.map(s => `<option value="${s.id}" ${t.subjectId===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="field-label">Tipo de actividad</label>
+            <select name="type" class="input">
+              ${['Tarea','Ensayo','Práctica','Lectura','Exposición','Laboratorio','Cuestionario','Otro'].map(tp => `<option value="${tp}" ${t.type===tp?'selected':''}>${tp}</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="field-label">Fecha de asignación</label><input name="assignedDate" type="date" class="input" value="${esc(t.assignedDate)}" /></div>
+          <div><label class="field-label">Fecha y hora de entrega</label><input name="dueDate" type="datetime-local" class="input" value="${esc(t.dueDate && t.dueDate.length===10 ? t.dueDate+'T23:59' : (t.dueDate||''))}" /></div>
+          <div><label class="field-label">Prioridad</label>
+            <select name="priority" class="input">
+              ${['alta','media','baja'].map(p => `<option value="${p}" ${t.priority===p?'selected':''}>${p}</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="field-label">Estado</label>
+            <select name="status" class="input">
+              ${[['pendiente','Pendiente'],['en_progreso','En progreso'],['entregada','Entregada'],['atrasada','Atrasada']].map(([k,l]) => `<option value="${k}" ${t.status===k?'selected':''}>${l}</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="field-label">Ponderación (%)</label><input name="weight" type="number" min="0" max="100" step="0.5" class="input" value="${esc(t.weight ?? '')}" placeholder="0 – 100" /></div>
+          <div><label class="field-label">Calificación (0–${scale}, vacío = sin calificar)</label><input name="grade" type="number" min="0" max="${scale}" step="0.1" class="input" value="${isGraded(t.grade)?t.grade:''}" placeholder="Sin calificar" /></div>
+          <div class="form-full"><label class="field-label">Descripción</label><textarea name="description">${esc(t.description)}</textarea></div>
+          <div class="form-full"><label class="field-label">Enlace adjunto (opcional)</label><input name="attachUrl" class="input" value="${esc((t.attachments&&t.attachments[0]&&t.attachments[0].url)||'')}" placeholder="https://drive.google.com/..." /></div>
+          <div class="form-full"><label class="field-label">Observaciones personales</label><textarea name="notes">${esc(t.notes)}</textarea></div>
+        </form>
+      `, `<button class="btn" onclick="Modals.close()">Cancelar</button><button class="btn btn-primary" onclick="document.getElementById('taskForm').requestSubmit()">Guardar actividad</button>`);
+    },
+    openProject(id = null, defaultSubjectId = '') {
+      const p = id ? Store.db.projects.find(x => x.id === id) : { name:'', subjectId:defaultSubjectId, description:'', objective:'', startDate:todayISO(), dueDate:'', stages:[], notes:'' };
+      this.open(id ? 'Editar proyecto' : 'Nuevo proyecto académico', `
+        <form id="projectForm" class="form-grid" onsubmit="Actions.saveProject(event,'${id||''}')">
+          <div class="form-full"><label class="field-label">Nombre del proyecto *</label><input name="name" class="input" required value="${esc(p.name)}" /></div>
+          <div><label class="field-label">Materia</label>
+            <select name="subjectId" class="input"><option value="">Sin materia</option>${Store.db.subjects.map(s => `<option value="${s.id}" ${p.subjectId===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
+          </div>
+          <div><label class="field-label">Etapas (separadas por coma)</label><input name="stages" class="input" value="${esc((p.stages||[]).join(', '))}" placeholder="Investigación, Desarrollo, Revisión" /></div>
+          <div><label class="field-label">Fecha de inicio</label><input name="startDate" type="date" class="input" value="${esc(p.startDate)}" /></div>
+          <div><label class="field-label">Fecha límite</label><input name="dueDate" type="date" class="input" value="${esc(p.dueDate)}" /></div>
+          <div class="form-full"><label class="field-label">Objetivo</label><input name="objective" class="input" value="${esc(p.objective)}" /></div>
+          <div class="form-full"><label class="field-label">Descripción</label><textarea name="description">${esc(p.description)}</textarea></div>
+          <div class="form-full"><label class="field-label">Notas y observaciones</label><textarea name="notes">${esc(p.notes)}</textarea></div>
+        </form>
+      `, `<button class="btn" onclick="Modals.close()">Cancelar</button><button class="btn btn-primary" onclick="document.getElementById('projectForm').requestSubmit()">Guardar proyecto</button>`);
+    },
+    openExam(id = null, defaultSubjectId = '') {
+      const e = id ? Store.db.exams.find(x => x.id === id) : { name:'', subjectId:defaultSubjectId, date:'', topics:[], guides:'', resources:'', prepLevel:0, weight:'', grade:'' };
+      const scale = Number(Store.db.settings.gradeScale) || 10;
+      this.open(id ? 'Editar examen' : 'Nuevo examen o evaluación', `
+        <form id="examForm" class="form-grid" onsubmit="Actions.saveExam(event,'${id||''}')">
+          <div class="form-full"><label class="field-label">Nombre del examen *</label><input name="name" class="input" required value="${esc(e.name)}" placeholder="Ej. Primer Parcial" /></div>
+          <div><label class="field-label">Materia</label>
+            <select name="subjectId" class="input"><option value="">Sin materia</option>${Store.db.subjects.map(s => `<option value="${s.id}" ${e.subjectId===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
+          </div>
+          <div><label class="field-label">Fecha y hora *</label><input name="date" type="datetime-local" required class="input" value="${esc(e.date && e.date.length===10 ? e.date+'T09:00' : (e.date||''))}" /></div>
+          <div><label class="field-label">Ponderación (%)</label><input name="weight" type="number" min="0" max="100" step="0.5" class="input" value="${esc(e.weight ?? '')}" /></div>
+          <div><label class="field-label">Resultado obtenido (0–${scale})</label><input name="grade" type="number" min="0" max="${scale}" step="0.1" class="input" value="${isGraded(e.grade)?e.grade:''}" placeholder="Sin calificar" /></div>
+          <div class="form-full"><label class="field-label">Temas a evaluar (uno por línea)</label><textarea name="topics">${esc((e.topics||[]).map(t => t.text).join('\n'))}</textarea></div>
+          <div class="form-full"><label class="field-label">Guías de estudio</label><input name="guides" class="input" value="${esc(e.guides)}" /></div>
+          <div class="form-full"><label class="field-label">Recursos</label><input name="resources" class="input" value="${esc(e.resources)}" /></div>
+        </form>
+      `, `<button class="btn" onclick="Modals.close()">Cancelar</button><button class="btn btn-primary" onclick="document.getElementById('examForm').requestSubmit()">Guardar examen</button>`);
+    },
+    openStudyPlan(examId) {
+      const e = Store.db.exams.find(x => x.id === examId);
+      if (!e) return;
+      const plan = SmartEngine.generateStudyPlan(e);
+      this.open(`Plan de estudio: ${e.name}`, `
+        <p class="card-sub" style="margin-bottom:12px;">Distribución generada exclusivamente con tus temas registrados hasta la fecha del examen (${formatDate(e.date)}).</p>
+        ${plan.map(step => `<div class="list-item"><div><strong>${formatDate(step.day)}</strong><div class="card-sub">${esc(step.focus)}</div></div></div>`).join('')}
+      `, `<button class="btn" onclick="Modals.close()">Cerrar</button><button class="btn btn-primary" onclick="Actions.saveStudyPlanAsNote('${e.id}')">Guardar como apunte</button>`);
+    },
+    openEvent(id = null, defaultDate = todayISO()) {
+      const ev = id ? Store.db.events.find(x => x.id === id) : { title:'', category:'personal', date:defaultDate, startTime:'', endTime:'', subjectId:'', notes:'' };
+      this.open(id ? 'Editar evento' : 'Nuevo evento en calendario', `
+        <form id="eventForm" class="form-grid" onsubmit="Actions.saveEvent(event,'${id||''}')">
+          <div class="form-full"><label class="field-label">Título *</label><input name="title" class="input" required value="${esc(ev.title)}" /></div>
+          <div><label class="field-label">Categoría</label>
+            <select name="category" class="input">
+              ${[['personal','Evento personal'],['entrega','Entrega'],['examen','Examen'],['clase','Clase extra'],['proyecto','Hito de proyecto']].map(([k,l]) => `<option value="${k}" ${ev.category===k?'selected':''}>${l}</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="field-label">Fecha *</label><input name="date" type="date" required class="input" value="${esc(ev.date)}" /></div>
+          <div><label class="field-label">Hora inicio</label><input name="startTime" type="time" class="input" value="${esc(ev.startTime)}" /></div>
+          <div><label class="field-label">Hora fin</label><input name="endTime" type="time" class="input" value="${esc(ev.endTime)}" /></div>
+          <div class="form-full"><label class="field-label">Notas</label><textarea name="notes">${esc(ev.notes)}</textarea></div>
+        </form>
+      `, `${id ? `<button class="btn btn-danger" style="margin-right:auto;" onclick="Actions.deleteEvent('${id}')">Eliminar</button>` : ''}<button class="btn" onclick="Modals.close()">Cancelar</button><button class="btn btn-primary" onclick="document.getElementById('eventForm').requestSubmit()">Guardar evento</button>`);
+    },
+    openScheduleBlock(id = null, defaultDay = 1) {
+      const b = id ? Store.db.schedule.find(x => x.id === id) : { subjectId:Store.db.subjects[0]?.id||'', day:defaultDay, startTime:'08:00', endTime:'09:30', room:'', notes:'' };
+      this.open(id ? 'Editar bloque de clase' : 'Agregar clase al horario', `
+        <form id="scheduleForm" class="form-grid" onsubmit="Actions.saveScheduleBlock(event,'${id||''}')">
+          <div class="form-full"><label class="field-label">Materia *</label>
+            <select name="subjectId" class="input" required>
+              <option value="">Selecciona una materia</option>
+              ${Store.db.subjects.map(s => `<option value="${s.id}" ${b.subjectId===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="field-label">Día</label>
+            <select name="day" class="input">
+              ${[[1,'Lunes'],[2,'Martes'],[3,'Miércoles'],[4,'Jueves'],[5,'Viernes'],[6,'Sábado']].map(([k,l]) => `<option value="${k}" ${Number(b.day)===k?'selected':''}>${l}</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="field-label">Aula / Enlace</label><input name="room" class="input" value="${esc(b.room)}" placeholder="Salón B-204 / Zoom" /></div>
+          <div><label class="field-label">Hora inicio *</label><input name="startTime" type="time" required class="input" value="${esc(b.startTime)}" /></div>
+          <div><label class="field-label">Hora fin *</label><input name="endTime" type="time" required class="input" value="${esc(b.endTime)}" /></div>
+        </form>
+      `, `<button class="btn" onclick="Modals.close()">Cancelar</button><button class="btn btn-primary" onclick="document.getElementById('scheduleForm').requestSubmit()">Guardar clase</button>`);
+    }
+  };
+
+  /* =========================================================
+     8. ACCIONES CRUD, RESPALDO Y TEMPORIZADOR
+     ========================================================= */
+  const Actions = {
+    /* Subjects */
+    saveSubject(e, id) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const data = {
+        id: id || uid(),
+        name: fd.get('name').trim(),
+        code: fd.get('code').trim(),
+        teacher: fd.get('teacher').trim(),
+        status: fd.get('status'),
+        startDate: fd.get('startDate'),
+        endDate: fd.get('endDate'),
+        color: fd.get('color') || '#2563eb',
+        description: fd.get('description').trim(),
+        objectives: fd.get('objectives').split('\n').map(x => x.trim()).filter(Boolean),
+        bibliography: fd.get('bibliography').split('\n').map(x => x.trim()).filter(Boolean)
+      };
+      if (!data.name) return Modals.showError('El nombre de la materia es obligatorio.');
+      if (data.startDate && data.endDate && data.endDate < data.startDate) return Modals.showError('La fecha de finalización no puede ser anterior al inicio.');
+      if (id) {
+        const idx = Store.db.subjects.findIndex(s => s.id === id);
+        if (idx >= 0) Store.db.subjects[idx] = data;
+      } else Store.db.subjects.push(data);
+      Store.save(); Modals.close(); UI.toast('Materia guardada correctamente.', 'success'); App.render();
+    },
+    deleteSubject(id) {
+      if (!confirm('¿Eliminar esta materia? Las tareas y apuntes existentes conservarán su contenido sin materia asignada.')) return;
+      Store.db.subjects = Store.db.subjects.filter(s => s.id !== id);
+      Store.db.schedule = Store.db.schedule.filter(sc => sc.subjectId !== id);
+      if (State.subjectDetailId === id) State.subjectDetailId = null;
+      Store.save(); UI.toast('Materia eliminada.'); App.render();
+    },
+
+    /* Tasks */
+    saveTask(e, id) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const subjectId = fd.get('subjectId');
+      const weightRaw = fd.get('weight');
+      const gradeRaw = fd.get('grade');
+      const scale = Number(Store.db.settings.gradeScale) || 10;
+
+      const weight = weightRaw === '' ? 0 : Number(weightRaw);
+      const vWeight = GradeEngine.validateWeight(subjectId, weight, 'task', id || null);
+      if (!vWeight.ok) return Modals.showError(vWeight.msg);
+
+      let grade = null;
+      if (gradeRaw !== '') {
+        grade = Number(gradeRaw);
+        if (isNaN(grade) || grade < 0 || grade > scale) return Modals.showError(`La calificación debe estar entre 0 y ${scale}.`);
+      }
+      const attachUrl = fd.get('attachUrl').trim();
+      const data = {
+        id: id || uid(),
+        title: fd.get('title').trim(),
+        subjectId,
+        type: fd.get('type'),
+        assignedDate: fd.get('assignedDate'),
+        dueDate: fd.get('dueDate'),
+        priority: fd.get('priority'),
+        status: fd.get('status'),
+        weight,
+        grade,
+        description: fd.get('description').trim(),
+        notes: fd.get('notes').trim(),
+        attachments: attachUrl ? [{ name: 'Enlace adjunto', url: attachUrl }] : []
+      };
+      if (!data.title) return Modals.showError('El nombre de la actividad es obligatorio.');
+      if (id) {
+        const idx = Store.db.tasks.findIndex(t => t.id === id);
+        if (idx >= 0) Store.db.tasks[idx] = data;
+      } else Store.db.tasks.push(data);
+      Store.save(); Modals.close(); UI.toast('Actividad guardada.', 'success'); App.render();
+    },
+    toggleTaskDone(id) {
+      const t = Store.db.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.status = t.status === 'entregada' ? 'pendiente' : 'entregada';
+      Store.save(); App.render();
+    },
+    setTaskStatus(id, status) {
+      const t = Store.db.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.status = status;
+      Store.save(); App.render();
+    },
+    dropTaskKanban(ev, newStatus) {
+      ev.preventDefault();
+      const id = ev.dataTransfer.getData('text/plain');
+      if (id) this.setTaskStatus(id, newStatus);
+    },
+    deleteTask(id) {
+      if (!confirm('¿Eliminar esta actividad?')) return;
+      Store.db.tasks = Store.db.tasks.filter(t => t.id !== id);
+      Store.save(); UI.toast('Actividad eliminada.'); App.render();
+    },
+
+    /* Projects */
+    saveProject(e, id) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const prev = id ? Store.db.projects.find(p => p.id === id) : null;
+      const data = {
+        id: id || uid(),
+        name: fd.get('name').trim(),
+        subjectId: fd.get('subjectId'),
+        stages: fd.get('stages').split(',').map(x => x.trim()).filter(Boolean),
+        startDate: fd.get('startDate'),
+        dueDate: fd.get('dueDate'),
+        objective: fd.get('objective').trim(),
+        description: fd.get('description').trim(),
+        notes: fd.get('notes').trim(),
+        subtasks: prev ? prev.subtasks : []
+      };
+      if (!data.name) return Modals.showError('El nombre del proyecto es obligatorio.');
+      if (id) {
+        const idx = Store.db.projects.findIndex(p => p.id === id);
+        if (idx >= 0) Store.db.projects[idx] = data;
+      } else Store.db.projects.push(data);
+      Store.save(); Modals.close(); UI.toast('Proyecto guardado.', 'success'); App.render();
+    },
+    addProjectSubtask(e, projectId) {
+      e.preventDefault();
+      const p = Store.db.projects.find(x => x.id === projectId);
+      if (!p) return;
+      const fd = new FormData(e.target);
+      const title = fd.get('title').trim();
+      if (!title) return;
+      p.subtasks = p.subtasks || [];
+      p.subtasks.push({ id: uid(), title, stage: fd.get('stage') || '', done: false });
+      Store.save(); App.render();
+    },
+    toggleProjectSubtask(projectId, subId) {
+      const p = Store.db.projects.find(x => x.id === projectId);
+      const st = p?.subtasks?.find(x => x.id === subId);
+      if (!st) return;
+      st.done = !st.done;
+      Store.save(); App.render();
+    },
+    deleteProjectSubtask(projectId, subId) {
+      const p = Store.db.projects.find(x => x.id === projectId);
+      if (!p) return;
+      p.subtasks = p.subtasks.filter(x => x.id !== subId);
+      Store.save(); App.render();
+    },
+    deleteProject(id) {
+      if (!confirm('¿Eliminar este proyecto y sus subtareas?')) return;
+      Store.db.projects = Store.db.projects.filter(p => p.id !== id);
+      Store.save(); UI.toast('Proyecto eliminado.'); App.render();
+    },
+
+    /* Grades inline editing */
+    setGradeMode(mode) {
+      Store.db.settings.gradeMode = mode;
+      Store.save(); App.render();
+    },
+    updateItemWeight(kind, id, val) {
+      const arr = kind === 'exam' ? Store.db.exams : Store.db.tasks;
+      const item = arr.find(x => x.id === id);
+      if (!item) return;
+      const num = val === '' ? 0 : Number(val);
+      const check = GradeEngine.validateWeight(item.subjectId, num, kind, id);
+      if (!check.ok) { UI.toast(check.msg, 'error'); App.render(); return; }
+      item.weight = num;
+      Store.save(); App.render();
+    },
+    updateItemGrade(kind, id, val) {
+      const arr = kind === 'exam' ? Store.db.exams : Store.db.tasks;
+      const item = arr.find(x => x.id === id);
+      if (!item) return;
+      const scale = Number(Store.db.settings.gradeScale) || 10;
+      if (val === '') { item.grade = null; }
+      else {
+        const num = Number(val);
+        if (isNaN(num) || num < 0 || num > scale) { UI.toast(`La nota debe estar entre 0 y ${scale}.`, 'error'); App.render(); return; }
+        item.grade = num;
+      }
+      Store.save(); App.render();
+    },
+
+    /* Exams */
+    saveExam(e, id) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const subjectId = fd.get('subjectId');
+      const weight = fd.get('weight') === '' ? 0 : Number(fd.get('weight'));
+      const vWeight = GradeEngine.validateWeight(subjectId, weight, 'exam', id || null);
+      if (!vWeight.ok) return Modals.showError(vWeight.msg);
+      const scale = Number(Store.db.settings.gradeScale) || 10;
+      const gradeRaw = fd.get('grade');
+      let grade = null;
+      if (gradeRaw !== '') {
+        grade = Number(gradeRaw);
+        if (isNaN(grade) || grade < 0 || grade > scale) return Modals.showError(`Resultado fuera de rango (0–${scale}).`);
+      }
+      const prev = id ? Store.db.exams.find(x => x.id === id) : null;
+      const lines = fd.get('topics').split('\n').map(x => x.trim()).filter(Boolean);
+      const topics = lines.map(txt => {
+        const old = prev?.topics?.find(t => t.text === txt);
+        return old || { id: uid(), text: txt, done: false };
+      });
+      const data = {
+        id: id || uid(),
+        name: fd.get('name').trim(),
+        subjectId,
+        date: fd.get('date'),
+        weight,
+        grade,
+        topics,
+        guides: fd.get('guides').trim(),
+        resources: fd.get('resources').trim(),
+        prepLevel: prev ? prev.prepLevel : 0
+      };
+      if (!data.name) return Modals.showError('El nombre del examen es obligatorio.');
+      if (id) {
+        const idx = Store.db.exams.findIndex(x => x.id === id);
+        if (idx >= 0) Store.db.exams[idx] = data;
+      } else Store.db.exams.push(data);
+      Store.save(); Modals.close(); UI.toast('Examen guardado.', 'success'); App.render();
+    },
+    updateExamPrep(id, val) {
+      const e = Store.db.exams.find(x => x.id === id);
+      if (!e) return;
+      e.prepLevel = Number(val);
+      Store.save(); App.render();
+    },
+    toggleExamTopic(examId, topicId) {
+      const e = Store.db.exams.find(x => x.id === examId);
+      const tp = e?.topics?.find(x => x.id === topicId);
+      if (!tp) return;
+      tp.done = !tp.done;
+      Store.save(); App.render();
+    },
+    deleteExam(id) {
+      if (!confirm('¿Eliminar este examen?')) return;
+      Store.db.exams = Store.db.exams.filter(x => x.id !== id);
+      Store.save(); UI.toast('Examen eliminado.'); App.render();
+    },
+    saveStudyPlanAsNote(examId) {
+      const e = Store.db.exams.find(x => x.id === examId);
+      if (!e) return;
+      const plan = SmartEngine.generateStudyPlan(e);
+      const html = `<h2>Plan de estudio: ${esc(e.name)}</h2><ul>${plan.map(p => `<li><b>${formatDate(p.day)}:</b> ${esc(p.focus)}</li>`).join('')}</ul>`;
+      const note = { id: uid(), title: `Plan de estudio — ${e.name}`, subjectId: e.subjectId, folder: 'General', tags: ['plan-estudio', 'examen'], content: html, references: [], attachments: [], favorite: false, updatedAt: new Date().toISOString() };
+      Store.db.notes.unshift(note);
+      Store.save(); Modals.close(); State.selectedNoteId = note.id;
+      UI.toast('Plan guardado en Apuntes.', 'success');
+      App.navigate('notes');
+    },
+
+    /* Notes */
+    createNote(subjectId = '') {
+      const n = { id: uid(), title: 'Nuevo apunte', subjectId, folder: State.noteFilters.folder !== 'all' ? State.noteFilters.folder : 'General', tags: [], content: '', references: [], attachments: [], favorite: false, updatedAt: new Date().toISOString() };
+      Store.db.notes.unshift(n);
+      State.selectedNoteId = n.id;
+      Store.save(); App.navigate('notes');
+    },
+    createNoteForSubject(subjectId) { this.createNote(subjectId); },
+    createFolder() {
+      const name = prompt('Nombre de la nueva carpeta:');
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      if (!Store.db.folders.includes(clean)) {
+        Store.db.folders.push(clean);
+        Store.save(); UI.toast('Carpeta creada.', 'success'); App.render();
+      }
+    },
+    updateNoteField(id, field, val) {
+      const n = Store.db.notes.find(x => x.id === id);
+      if (!n) return;
+      n[field] = val; n.updatedAt = new Date().toISOString();
+      Store.save(); App.render();
+    },
+    updateNoteTags(id, raw) {
+      const n = Store.db.notes.find(x => x.id === id);
+      if (!n) return;
+      n.tags = raw.split(',').map(x => x.trim()).filter(Boolean);
+      n.updatedAt = new Date().toISOString();
+      Store.save(); App.render();
+    },
+    saveNoteEditor(id) {
+      const n = Store.db.notes.find(x => x.id === id);
+      const area = document.getElementById('noteEditorArea');
+      if (!n || !area) return;
+      n.content = area.innerHTML;
+      n.updatedAt = new Date().toISOString();
+      Store.save(); UI.toast('Apunte guardado.', 'success');
+    },
+    toggleNoteFavorite(id) {
+      const n = Store.db.notes.find(x => x.id === id);
+      if (!n) return;
+      n.favorite = !n.favorite;
+      Store.save(); App.render();
+    },
+    addNoteRef(e, id) {
+      e.preventDefault();
+      const n = Store.db.notes.find(x => x.id === id);
+      const val = new FormData(e.target).get('ref').trim();
+      if (!n || !val) return;
+      n.references = n.references || []; n.references.push(val);
+      Store.save(); App.render();
+    },
+    removeNoteRef(id, idx) {
+      const n = Store.db.notes.find(x => x.id === id);
+      if (!n) return;
+      n.references.splice(idx, 1);
+      Store.save(); App.render();
+    },
+    attachNoteFile(id, input) {
+      const file = input.files[0];
+      if (!file) return;
+      if (file.size > MAX_LOCAL_FILE_BYTES) {
+        UI.toast('Archivo mayor a 400 KB. Para PDFs pesados usa "+ Enlace externo" (Drive/Notion) o configura almacenamiento en nube.', 'error');
+        input.value = ''; return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const n = Store.db.notes.find(x => x.id === id);
+        if (!n) return;
+        n.attachments = n.attachments || [];
+        n.attachments.push({ name: file.name, type: file.type, size: file.size, dataUrl: reader.result });
+        Store.save(); UI.toast('Archivo adjuntado localmente.', 'success'); App.render();
+      };
+      reader.readAsDataURL(file);
+    },
+    attachNoteLink(id) {
+      const name = prompt('Nombre del documento:');
+      if (!name) return;
+      const url = prompt('URL del documento (Google Drive, PDF web, etc.):');
+      if (!url) return;
+      const n = Store.db.notes.find(x => x.id === id);
+      if (!n) return;
+      n.attachments = n.attachments || [];
+      n.attachments.push({ name: name.trim(), url: url.trim() });
+      Store.save(); UI.toast('Enlace agregado.', 'success'); App.render();
+    },
+    removeNoteAttachment(id, idx) {
+      const n = Store.db.notes.find(x => x.id === id);
+      if (!n) return;
+      n.attachments.splice(idx, 1);
+      Store.save(); App.render();
+    },
+    deleteNote(id) {
+      if (!confirm('¿Eliminar este apunte?')) return;
+      Store.db.notes = Store.db.notes.filter(x => x.id !== id);
+      if (State.selectedNoteId === id) State.selectedNoteId = null;
+      Store.save(); UI.toast('Apunte eliminado.'); App.render();
+    },
+
+    /* Calendar & Schedule */
+    shiftCalendar(dir) {
+      const d = new Date(State.calDate);
+      if (State.calView === 'month') d.setMonth(d.getMonth() + dir);
+      else if (State.calView === 'week') d.setDate(d.getDate() + dir * 7);
+      else d.setDate(d.getDate() + dir);
+      State.calDate = d; App.render();
+    },
+    openCalendarItem(source, id) {
+      if (source === 'event') Modals.openEvent(id);
+      else if (source === 'task') Modals.openTask(id);
+      else if (source === 'exam') Modals.openExam(id);
+      else if (source === 'project') Modals.openProject(id);
+      else if (source === 'schedule') Modals.openScheduleBlock(id);
+    },
+    saveEvent(e, id) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const data = {
+        id: id || uid(),
+        title: fd.get('title').trim(),
+        category: fd.get('category'),
+        date: fd.get('date'),
+        startTime: fd.get('startTime'),
+        endTime: fd.get('endTime'),
+        notes: fd.get('notes').trim()
+      };
+      if (!data.title || !data.date) return Modals.showError('Título y fecha son obligatorios.');
+      if (id) {
+        const idx = Store.db.events.findIndex(x => x.id === id);
+        if (idx >= 0) Store.db.events[idx] = data;
+      } else Store.db.events.push(data);
+      Store.save(); Modals.close(); UI.toast('Evento guardado.', 'success'); App.render();
+    },
+    deleteEvent(id) {
+      Store.db.events = Store.db.events.filter(x => x.id !== id);
+      Store.save(); Modals.close(); UI.toast('Evento eliminado.'); App.render();
+    },
+    saveScheduleBlock(e, id) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const data = {
+        id: id || uid(),
+        subjectId: fd.get('subjectId'),
+        day: Number(fd.get('day')),
+        startTime: fd.get('startTime'),
+        endTime: fd.get('endTime'),
+        room: fd.get('room').trim()
+      };
+      if (!data.subjectId) return Modals.showError('Selecciona una materia.');
+      if (data.endTime <= data.startTime) return Modals.showError('La hora de fin debe ser posterior a la hora de inicio.');
+      const overlap = Store.db.schedule.some(b => b.id !== id && Number(b.day) === data.day && !(data.endTime <= b.startTime || data.startTime >= b.endTime));
+      if (overlap) return Modals.showError('Conflicto de horario: ya existe otra clase en ese bloque.');
+      if (id) {
+        const idx = Store.db.schedule.findIndex(x => x.id === id);
+        if (idx >= 0) Store.db.schedule[idx] = data;
+      } else Store.db.schedule.push(data);
+      Store.save(); Modals.close(); UI.toast('Clase agregada al horario.', 'success'); App.render();
+    },
+    deleteScheduleBlock(id) {
+      Store.db.schedule = Store.db.schedule.filter(x => x.id !== id);
+      Store.save(); UI.toast('Bloque eliminado.'); App.render();
+    },
+
+    /* Study Timer & Logs */
+    toggleTimer() {
+      if (State.timerRunning) {
+        clearInterval(State.timerInterval);
+        State.timerRunning = false;
+      } else {
+        State.timerRunning = true;
+        State.timerInterval = setInterval(() => {
+          State.timerSeconds++;
+          const el = document.getElementById('studyTimerDisplay');
+          if (el) el.textContent = `${String(Math.floor(State.timerSeconds/60)).padStart(2,'0')}:${String(State.timerSeconds%60).padStart(2,'0')}`;
+        }, 1000);
+      }
+      App.render();
+    },
+    saveTimerSession() {
+      const mins = Math.max(1, Math.round(State.timerSeconds / 60));
+      if (State.timerSeconds < 10) return UI.toast('Estudia al menos unos segundos antes de guardar la sesión.', 'error');
+      clearInterval(State.timerInterval);
+      State.timerRunning = false;
+      State.timerSeconds = 0;
+      Store.db.studyLogs.push({ id: uid(), subjectId: State.timerSubjectId, date: todayISO(), minutes: mins, topic: 'Sesión con cronómetro' });
+      Store.save(); UI.toast(`Sesión de ${mins} min guardada.`, 'success'); App.render();
+    },
+    addManualStudyLog(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const minutes = Number(fd.get('minutes'));
+      if (!minutes || minutes < 1) return;
+      Store.db.studyLogs.push({ id: uid(), subjectId: State.timerSubjectId, date: todayISO(), minutes, topic: fd.get('topic').trim() || 'Estudio autónomo' });
+      Store.save(); UI.toast(`${minutes} min registrados.`, 'success'); App.render();
+    },
+
+    /* Settings & Backups */
+    saveSettings(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      Object.assign(Store.db.settings, {
+        userName: fd.get('userName').trim(),
+        institution: fd.get('institution').trim(),
+        termName: fd.get('termName').trim() || 'Periodo Académico Actual',
+        termStart: fd.get('termStart'),
+        termEnd: fd.get('termEnd'),
+        gradeScale: Number(fd.get('gradeScale')) || 10,
+        targetGpa: Number(fd.get('targetGpa')) || 9.0
+      });
+      Store.save(); UI.toast('Configuración actualizada.', 'success'); App.render();
+    },
+    exportJSON() {
+      const blob = new Blob([JSON.stringify(Store.db, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `academic-os-respaldo-${todayISO()}.json`;
+      a.click();
+      UI.toast('Respaldo JSON descargado.', 'success');
+    },
+    importJSON(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!data || !Array.isArray(data.subjects) || !Array.isArray(data.tasks)) throw new Error('Esquema inválido');
+          Store.db = { ...DEFAULT_DB(), ...data };
+          Store.save(); UI.renderThemeBtn(); UI.toast('Respaldo restaurado correctamente.', 'success'); App.render();
+        } catch (err) {
+          UI.toast('Archivo JSON inválido o incompatible.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    },
+    exportTasksCSV() {
+      const rows = [['Título','Materia','Tipo','Entrega','Prioridad','Ponderación','Calificación','Estado']];
+      Store.db.tasks.forEach(t => {
+        const sub = Store.getSubject(t.subjectId);
+        rows.push([t.title, sub ? sub.name : '', t.type, t.dueDate, t.priority, t.weight || 0, isGraded(t.grade) ? t.grade : 'Sin calificar', SmartEngine.effectiveTaskStatus(t)]);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `academic-os-tareas-${todayISO()}.csv`;
+      a.click();
+      UI.toast('CSV exportado.', 'success');
+    },
+    loadDemoData() {
+      if (!confirm('Esto cargará registros FICTICIOS de prueba para demostrar todas las gráficas y módulos. ¿Continuar?')) return;
+      const dShift = (days) => { const d = new Date(); d.setDate(d.getDate() + days); return d.toISOString().slice(0,10); };
+      const s1 = { id: uid(), name: '[Demo] Metodología de Investigación', code: 'MET-201', teacher: 'Dra. Morales', description: 'Diseño empírico y análisis cuantitativo.', startDate: dShift(-45), endDate: dShift(45), color: '#2563eb', objectives: ['Formular hipótesis verificables', 'Diseñar instrumentos con validez'], bibliography: ['Hernández-Sampieri (2018). Metodología de la investigación.'], status: 'activa' };
+      const s2 = { id: uid(), name: '[Demo] Neurociencia Cognitiva', code: 'NEU-304', teacher: 'Mtro. Herrera', description: 'Bases biológicas de la memoria y aprendizaje.', startDate: dShift(-45), endDate: dShift(45), color: '#7c3aed', objectives: ['Comprender plasticidad sináptica'], bibliography: ['Kandel et al. (2021). Principles of Neural Science.'], status: 'activa' };
+      Store.db.settings.termStart = dShift(-45);
+      Store.db.settings.termEnd = dShift(45);
+      Store.db.subjects.push(s1, s2);
+      Store.db.tasks.push(
+        { id: uid(), title: 'Marco teórico preliminar', subjectId: s1.id, type: 'Ensayo', assignedDate: dShift(-15), dueDate: dShift(-3)+'T23:59', priority: 'alta', weight: 25, grade: 9.4, status: 'entregada', description: '', notes: '', attachments: [] },
+        { id: uid(), title: 'Diseño de instrumento de encuesta', subjectId: s1.id, type: 'Práctica', assignedDate: dShift(-4), dueDate: dShift(2)+'T18:00', priority: 'alta', weight: 25, grade: null, status: 'en_progreso', description: '', notes: '', attachments: [] },
+        { id: uid(), title: 'Mapa de circuitos de memoria', subjectId: s2.id, type: 'Tarea', assignedDate: dShift(-10), dueDate: dShift(-1)+'T20:00', priority: 'media', weight: 20, grade: 8.8, status: 'entregada', description: '', notes: '', attachments: [] },
+        { id: uid(), title: 'Reporte de lectura: Atención ejecutiva', subjectId: s2.id, type: 'Lectura', assignedDate: dShift(-3), dueDate: dShift(2)+'T23:59', priority: 'media', weight: 15, grade: null, status: 'pendiente', description: '', notes: '', attachments: [] }
+      );
+      Store.db.exams.push(
+        { id: uid(), name: 'Segundo Parcial de Neurociencia', subjectId: s2.id, date: dShift(5)+'T10:00', weight: 35, grade: null, prepLevel: 45, guides: 'Capítulos 4 a 6', resources: 'Diapositivas de clase', topics: [{id:uid(),text:'Memoria de trabajo',done:true},{id:uid(),text:'Corteza prefrontal',done:false},{id:uid(),text:'Consolidación del sueño',done:false}] }
+      );
+      Store.db.projects.push(
+        { id: uid(), name: 'Proyecto de Intervención Empírica', subjectId: s1.id, objective: 'Aplicar y analizar diagnóstico en muestra estudiantil', description: 'Entrega integradora final', startDate: dShift(-10), dueDate: dShift(20), stages: ['Diseño','Campo','Análisis'], subtasks: [{id:uid(),title:'Definir variables',stage:'Diseño',done:true},{id:uid(),title:'Aplicar cuestionario',stage:'Campo',done:false},{id:uid(),title:'Generar gráficas',stage:'Análisis',done:false}], notes: '' }
+      );
+      Store.db.schedule.push(
+        { id: uid(), subjectId: s1.id, day: 1, startTime: '09:00', endTime: '11:00', room: 'Aula 204' },
+        { id: uid(), subjectId: s2.id, day: 3, startTime: '11:00', endTime: '13:00', room: 'Lab C' }
+      );
+      Store.db.studyLogs.push(
+        { id: uid(), subjectId: s1.id, date: dShift(-2), minutes: 90, topic: 'Revisión bibliográfica' },
+        { id: uid(), subjectId: s2.id, date: dShift(-1), minutes: 75, topic: 'Repaso de sinapsis' }
+      );
+      Store.db.notes.push(
+        { id: uid(), title: 'Síntesis: Validez y confiabilidad', subjectId: s1.id, folder: 'General', tags: ['metodología','parcial'], content: '<h2>Conceptos clave</h2><ul><li><b>Validez:</b> mide realmente lo que pretende medir.</li><li><b>Confiabilidad:</b> consistencia de resultados en mediciones repetidas.</li></ul>', references: ['Hernández-Sampieri (2018).'], attachments: [], favorite: true, updatedAt: new Date().toISOString() }
+      );
+      Store.save(); UI.toast('Datos de demostración cargados.', 'success'); App.navigate('dashboard');
+    },
+    resetAll() {
+      if (!confirm('¿Borrar TODOS los datos guardados en ACADEMIC OS? Esta acción no se puede deshacer.')) return;
+      Store.db = DEFAULT_DB();
+      Store.save(); State.subjectDetailId = null; State.selectedNoteId = null;
+      UI.renderThemeBtn(); UI.toast('Base de datos restablecida.'); App.navigate('dashboard');
+    }
+  };
+
+  /* =========================================================
+     9. CONTROLADOR PRINCIPAL
+     ========================================================= */
+  const App = {
+    init() {
+      Store.load();
+      UI.renderThemeBtn();
+      this.render();
+      // Actualización de cuentas regresivas cada minuto
+      setInterval(() => {
+        if (State.route === 'exams') this.render();
+      }, 60000);
+    },
+    navigate(route) {
+      State.route = route;
+      State.globalSearch = '';
+      const gs = document.getElementById('globalSearchInput');
+      if (gs) gs.value = '';
+      if (route !== 'subjects') State.subjectDetailId = null;
+      UI.toggleSidebar(false);
+      this.render();
+    },
+    goToCalendarDate(iso) {
+      State.calDate = new Date(iso + 'T12:00:00');
+      State.calView = 'day';
+      this.navigate('calendar');
+    },
+    handleGlobalSearch(val) {
+      State.globalSearch = val.trim();
+      this.render();
+    },
+    toggleTheme() {
+      Store.db.settings.theme = Store.db.settings.theme === 'dark' ? 'light' : 'dark';
+      Store.save();
+      UI.renderThemeBtn();
+    },
+    render() {
+      UI.renderSidebar();
+      const navItem = NAV_ITEMS.find(n => n.id === State.route);
+      document.getElementById('topbarTitle').textContent = State.globalSearch ? 'Búsqueda global' : (navItem ? navItem.label : 'ACADEMIC OS');
+      const container = document.getElementById('appContent');
+      container.innerHTML = State.globalSearch
+        ? Views.searchResults(State.globalSearch)
+        : (Views[State.route] ? Views[State.route]() : Views.dashboard());
+    }
+  };
+
+  // Exposición controlada para eventos DOM
+  window.App = App;
+  window.UI = UI;
+  window.Modals = Modals;
+  window.Actions = Actions;
+  window.State = State;
+
+  document.addEventListener('DOMContentLoaded', () => App.init());
+})();
+</script>
+</body>
+</html>
